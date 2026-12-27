@@ -116,6 +116,7 @@ jobs:
                 libpoppler-glib-dev libpoppler-cpp-dev ghostscript poppler-utils \
                 librsvg2-bin libgdk-pixbuf2.0-bin \
                 qtbase5-dev qtbase5-dev-tools qtbase5-private-dev \
+                libqt5x11extras5-dev libqt5svg5-dev libkf5itemviews-dev libkf5widgetsaddons-dev \
                 cmake extra-cmake-modules zstd \
                 libfmt-dev libdbus-1-dev libevdev-dev libwayland-bin \
                 uthash-dev nlohmann-json3-dev libgtk2.0-dev librsvg2-dev libexpat1-dev \
