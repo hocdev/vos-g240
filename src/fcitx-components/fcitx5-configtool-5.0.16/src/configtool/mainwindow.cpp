@@ -44,12 +44,22 @@ MainWindow::MainWindow(QWidget *parent)
         QWidget {
             color: #152638;
         }
+        /* Only the named page containers inside the tab pane are
+           transparent, so the pane's rounded corners show through
+           instead of being covered by a square white page. Controls
+           (buttons, inputs, lists) keep their own backgrounds. */
+        QWidget#vosTabPage {
+            background-color: transparent;
+        }
         QTabWidget::pane {
             background-color: #ffffff;
             border: 1px solid #cbddeb;
             border-radius: 8px;
-            /* Square top-left corner so the pane's left edge runs
-               straight into the first tab above it. */
+            /* Only the top-left corner is square, so the pane's left
+               edge runs straight into the first tab above it. The
+               other three corners stay rounded; the pages inside are
+               transparent (below) so they do not cover the rounding
+               and leave the corners looking open. */
             border-top-left-radius: 0;
             top: -1px;
         }
@@ -68,7 +78,8 @@ MainWindow::MainWindow(QWidget *parent)
         QTabBar::tab:selected {
             background-color: #ffffff;
             color: #152638;
-            font-weight: 600;
+            /* No bold here: Qt sizes the tab for the regular font,
+               so bold text gets clipped at both edges. */
         }
         QTabBar::tab:hover:!selected {
             background-color: #deeffc;
@@ -129,11 +140,9 @@ MainWindow::MainWindow(QWidget *parent)
             width: 22px;
         }
         QComboBox::down-arrow {
-            width: 0;
-            height: 0;
-            border-left: 5px solid transparent;
-            border-right: 5px solid transparent;
-            border-top: 6px solid #435f77;
+            image: url(/usr/share/icons/hicolor/scalable/apps/vos-arrow-down.svg);
+            width: 12px;
+            height: 12px;
         }
         QSpinBox {
             padding-right: 26px;
@@ -156,18 +165,14 @@ MainWindow::MainWindow(QWidget *parent)
             background-color: #deeffc;
         }
         QSpinBox::up-arrow {
-            width: 0;
-            height: 0;
-            border-left: 4px solid transparent;
-            border-right: 4px solid transparent;
-            border-bottom: 5px solid #435f77;
+            image: url(/usr/share/icons/hicolor/scalable/apps/vos-arrow-up.svg);
+            width: 10px;
+            height: 10px;
         }
         QSpinBox::down-arrow {
-            width: 0;
-            height: 0;
-            border-left: 4px solid transparent;
-            border-right: 4px solid transparent;
-            border-top: 5px solid #435f77;
+            image: url(/usr/share/icons/hicolor/scalable/apps/vos-arrow-down.svg);
+            width: 10px;
+            height: 10px;
         }
         QComboBox QAbstractItemView {
             background-color: #ffffff;
@@ -203,7 +208,7 @@ MainWindow::MainWindow(QWidget *parent)
         }
         QScrollArea {
             border: none;
-            background-color: #ffffff;
+            background-color: transparent;
         }
         QScrollBar:vertical {
             background: transparent;
@@ -232,14 +237,18 @@ MainWindow::MainWindow(QWidget *parent)
         Q_EMIT changed(true);
     });
     auto configContainer = new QWidget(this);
-    /* White like the tab pane, instead of the default grey. */
-    configContainer->setStyleSheet(
-        QStringLiteral("background-color: #ffffff;"));
+    /* Transparent page containers (named vosTabPage) so the tab
+       pane's rounded corners show through; controls keep their
+       own backgrounds. */
+    configContainer->setObjectName(QStringLiteral("vosTabPage"));
     auto configLayout = new QVBoxLayout(configContainer);
     configLayout->setContentsMargins(0, 0, 0, 0);
     configLayout->setSpacing(0);
 
     auto vietnameseWrapper = new QWidget(configContainer);
+    vietnameseWrapper->setObjectName(QStringLiteral("vosTabPage"));
+    vietnameseConfigPage_->setObjectName(QStringLiteral("vosTabPage"));
+    configPage_->setObjectName(QStringLiteral("vosTabPage"));
     auto vietnameseWrapperLayout = new QVBoxLayout(vietnameseWrapper);
     vietnameseWrapperLayout->setContentsMargins(9, 9, 9, 0);
     vietnameseWrapperLayout->setSpacing(0);
@@ -262,7 +271,13 @@ MainWindow::MainWindow(QWidget *parent)
     configLayout->addStretch();
 
     auto configPageWrapper = new VerticalScrollArea;
+    configPageWrapper->setObjectName(QStringLiteral("vosTabPage"));
+    if (auto *viewport = configPageWrapper->viewport()) {
+        viewport->setObjectName(QStringLiteral("vosTabPage"));
+    }
     configPageWrapper->setWidget(configContainer);
+    impage_->setObjectName(QStringLiteral("vosTabPage"));
+    addonPage_->setObjectName(QStringLiteral("vosTabPage"));
     pageWidget->addTab(impage_, _("Input Method"));
     pageWidget->addTab(configPageWrapper, _("Global Options"));
     pageWidget->addTab(addonPage_, _("Addons"));

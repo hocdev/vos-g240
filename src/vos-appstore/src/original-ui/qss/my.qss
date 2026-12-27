@@ -32,14 +32,14 @@ QWidget#right_body_widget{
 QPushButton#close_pushButton,QPushButton#task_manager_close_pushButton,QPushButton#set_close_pushButton{
     background: transparent;
     border: none;
-    border-radius: 8px;
+    border-radius: 15px;
 }
 QPushButton#close_pushButton:hover,QPushButton#close_pushButton[hovered="true"],QPushButton#task_manager_close_pushButton:hover,QPushButton#task_manager_close_pushButton[hovered="true"],QPushButton#set_close_pushButton:hover{
-    border-radius: 8px;
+    border-radius: 15px;
     background: #e84a5f;
 }
 QPushButton#close_pushButton:pressed,QPushButton#task_manager_close_pushButton:pressed,QPushButton#set_close_pushButton:pressed{
-    border-radius: 8px;
+    border-radius: 15px;
     background: #d6374b;
 }
 
@@ -47,14 +47,14 @@ QPushButton#close_pushButton:pressed,QPushButton#task_manager_close_pushButton:p
 QPushButton#max_pushButton,QPushButton#min_pushButton{
     background: transparent;
     border: none;
-    border-radius: 8px;
+    border-radius: 15px;
 }
 QPushButton#max_pushButton:hover,QPushButton#max_pushButton[hovered="true"],QPushButton#min_pushButton:hover,QPushButton#min_pushButton[hovered="true"]{
-    border-radius: 8px;
+    border-radius: 15px;
     background: rgba(25, 44, 64, 0.08);
 }
 QPushButton#max_pushButton:pressed,QPushButton#min_pushButton:pressed{
-    border-radius: 8px;
+    border-radius: 15px;
     background: rgba(25, 44, 64, 0.14);
 }
 

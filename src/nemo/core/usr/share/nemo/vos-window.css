@@ -108,7 +108,7 @@ window.nemo-window:not(.nemo-desktop-window) headerbar.nemo-window-headerbar but
     background-image: none;
     color: #24374a;
     border: none;
-    border-radius: 8px;
+    border-radius: 9999px;
     box-shadow: none;
 }
 
@@ -540,7 +540,7 @@ window.vos-preferences-dialog headerbar button.titlebutton {
     background-image: none;
     color: #24374a;
     border: none;
-    border-radius: 8px;
+    border-radius: 9999px;
     box-shadow: none;
     min-width: 30px;
     min-height: 30px;

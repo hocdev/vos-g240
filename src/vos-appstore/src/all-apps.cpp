@@ -372,11 +372,11 @@ protected:
         if (isDown()) {
             p.setPen(Qt::NoPen);
             p.setBrush(closeRole ? QColor(QStringLiteral("#d6374b")) : QColor(25, 44, 64, 36));
-            p.drawRoundedRect(rect(), 8, 8);
+            p.drawEllipse(rect().adjusted(1, 1, -1, -1));
         } else if (activeHover) {
             p.setPen(Qt::NoPen);
             p.setBrush(closeRole ? QColor(QStringLiteral("#e84a5f")) : QColor(25, 44, 64, 20));
-            p.drawRoundedRect(rect(), 8, 8);
+            p.drawEllipse(rect().adjusted(1, 1, -1, -1));
         }
         const QIcon &ic = (closeRole && (activeHover || isDown())) ? hoverIcon : normalIcon;
         const QPixmap pm = ic.pixmap(16, 16);
