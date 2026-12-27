@@ -435,9 +435,15 @@ cdos_load_theme (void)
             g_clear_error (&err);
         }
     }
-    g_autoptr(GFile) panel_css = g_file_new_for_path (CDOS_DATADIR "/light-panel.css");
-    if (!st_theme_load_stylesheet (theme, panel_css, NULL))
-        g_warning ("Could not load light-panel.css");
+    {
+        g_autoptr(GSettings) iface = g_settings_new ("org.cdos.desktop.interface");
+        g_autofree gchar *gtk_theme = g_settings_get_string (iface, "gtk-theme");
+        if (g_strcmp0 (gtk_theme, "Found") == 0) {
+            g_autoptr(GFile) panel_css = g_file_new_for_path (CDOS_DATADIR "/light-panel.css");
+            if (!st_theme_load_stylesheet (theme, panel_css, NULL))
+                g_warning ("Could not load light-panel.css");
+        }
+    }
 
     st_theme_context_set_theme (context, theme);
 }
@@ -1039,6 +1045,9 @@ update_panel_theme (GSettings *settings, const gchar *key, StWidget *panelbox)
         st_widget_add_style_class_name (panelbox, "light-panel");
     else
         st_widget_remove_style_class_name (panelbox, "light-panel");
+
+    if (key != NULL)
+        cdos_load_theme ();
 }
 
 static void

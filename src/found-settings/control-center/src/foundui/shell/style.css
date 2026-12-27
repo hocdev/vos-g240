@@ -7,15 +7,15 @@
 }
 
 window.background:not(.popup):not(.csd) {
-  background-color: #ffffff;
-  color: #152638;
+  background-color: @theme_base_color;
+  color: @theme_fg_color;
   border-radius: 10px;
 }
 
 window.background.csd,
 dialog.background.csd {
   background-color: transparent;
-  color: #152638;
+  color: @theme_fg_color;
   border-radius: 10px;
 }
 
@@ -24,15 +24,15 @@ window.csd > stack,
 window.csd > deck,
 window.csd > leaflet,
 dialog.csd > box {
-  background-color: #ffffff;
+  background-color: @theme_base_color;
   border-radius: 0 0 10px 10px;
 }
 
 decoration {
-  background-color: #ffffff;
+  background-color: @theme_base_color;
   border-radius: 10px;
-  border: 1px solid #cbddeb;
-  box-shadow: 0 4px 14px rgba(21, 38, 56, 0.22);
+  border: 1px solid @borders;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
 }
 
 .maximized decoration,
@@ -55,10 +55,10 @@ headerbar.titlebar,
 
 headerbar,
 .titlebar {
-  background-color: #ffffff;
+  background-color: @theme_base_color;
   background-image: none;
-  color: #152638;
-  border-bottom: 1px solid #cbddeb;
+  color: @theme_fg_color;
+  border-bottom: 1px solid @borders;
   box-shadow: none;
 }
 
@@ -107,61 +107,61 @@ headerbar button.titlebutton.close:active image,
 
 separator,
 paned > separator {
-  background-color: #cbddeb;
+  background-color: @borders;
   background-image: none;
-  color: #cbddeb;
+  color: @borders;
 }
 
 list,
 list.view {
-  background-color: #ffffff;
-  color: #152638;
+  background-color: @theme_base_color;
+  color: @theme_fg_color;
 }
 
 list.frame,
 frame > border {
-  border-color: #cbddeb;
+  border-color: @borders;
 }
 
 list > row:hover:not(:selected) {
-  background-color: #f4f9fe;
+  background-color: alpha(@theme_fg_color, 0.06);
 }
 
 combobox button.combo,
 button:not(.flat):not(.titlebutton):not(.suggested-action):not(.destructive-action):not(.circular):not(.up):not(.down) {
-  background-color: #f4f9fe;
+  background-color: @theme_bg_color;
   background-image: none;
-  color: #152638;
-  border: 1px solid #cbddeb;
+  color: @theme_fg_color;
+  border: 1px solid @borders;
   border-radius: 6px;
   box-shadow: none;
 }
 
 combobox button.combo:hover,
 button:not(.flat):not(.titlebutton):not(.suggested-action):not(.destructive-action):not(.circular):not(.up):not(.down):hover {
-  background-color: #deeffc;
-  border-color: #8ca9c1;
+  background-color: alpha(@theme_selected_bg_color, 0.16);
+  border-color: @theme_selected_bg_color;
 }
 
 combobox button.combo:disabled,
 button:not(.flat):not(.titlebutton):not(.suggested-action):not(.destructive-action):not(.circular):not(.up):not(.down):disabled {
-  background-color: #f7fafd;
-  color: #7c93a8;
-  border-color: #dce8f2;
+  background-color: @insensitive_bg_color;
+  color: @insensitive_fg_color;
+  border-color: @borders;
 }
 
 entry,
 spinbutton:not(.vertical) {
-  background-color: #ffffff;
-  color: #152638;
-  border: 1px solid #cbddeb;
+  background-color: @theme_base_color;
+  color: @theme_fg_color;
+  border: 1px solid @borders;
   border-radius: 6px;
   box-shadow: none;
 }
 
 entry:focus,
 spinbutton:not(.vertical):focus {
-  border-color: #4b8cc4;
+  border-color: @theme_selected_bg_color;
 }
 
 spinbutton:not(.vertical) > entry {
@@ -173,9 +173,10 @@ spinbutton:not(.vertical) > entry {
 
 spinbutton:not(.vertical) > button {
   border: none;
-  border-left: 1px solid #cbddeb;
+  border-left: 1px solid @borders;
   border-radius: 0;
-  background-color: #f4f9fe;
+  background-color: @theme_bg_color;
+  color: @theme_fg_color;
   box-shadow: none;
 }
 
@@ -184,7 +185,7 @@ spinbutton:not(.vertical) > button:last-child {
 }
 
 spinbutton:not(.vertical) > button:hover {
-  background-color: #deeffc;
+  background-color: alpha(@theme_selected_bg_color, 0.16);
 }
 
 .linked:not(.vertical) > button:not(:first-child) {
@@ -203,27 +204,27 @@ window.popup decoration {
   background-color: transparent;
   border-radius: 8px;
   border: none;
-  box-shadow: 0 4px 12px rgba(21, 38, 56, 0.28);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34);
 }
 
 window.popup menu,
 popover.background {
-  background-color: #ffffff;
-  color: #152638;
-  border: 1px solid #8ca9c1;
+  background-color: @theme_base_color;
+  color: @theme_fg_color;
+  border: 1px solid @borders;
   border-radius: 8px;
   padding: 4px;
 }
 
 window.popup menu menuitem,
 popover.background modelbutton {
-  color: #152638;
+  color: @theme_fg_color;
   border-radius: 6px;
   padding: 6px 12px;
 }
 
 window.popup menu menuitem:hover,
 popover.background modelbutton:hover {
-  background-color: #deeffc;
-  color: #152638;
+  background-color: alpha(@theme_selected_bg_color, 0.18);
+  color: @theme_fg_color;
 }

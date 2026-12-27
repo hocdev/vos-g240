@@ -60,7 +60,9 @@ MainWindow::MainWindow(QWidget *parent)
             border-bottom: none;
             border-top-left-radius: 6px;
             border-top-right-radius: 6px;
-            padding: 6px 14px;
+            /* Wide enough that the bold selected tab text is not
+               clipped at the left edge. */
+            padding: 6px 20px;
             margin-right: 3px;
         }
         QTabBar::tab:selected {
@@ -76,13 +78,17 @@ MainWindow::MainWindow(QWidget *parent)
             background-color: #ffffff;
             border: 1px solid #cbddeb;
             border-radius: 8px;
-            margin-top: 12px;
-            padding-top: 8px;
+            margin-top: 6px;
+            /* Room for the title inside the box, so it no longer
+               floats above the border on the grey pane. */
+            padding-top: 26px;
         }
         QGroupBox::title {
-            subcontrol-origin: margin;
-            left: 10px;
-            padding: 0 6px;
+            subcontrol-origin: padding;
+            subcontrol-position: top left;
+            left: 12px;
+            top: 6px;
+            padding: 0;
             color: #152638;
             font-weight: 600;
         }
@@ -121,6 +127,47 @@ MainWindow::MainWindow(QWidget *parent)
         QComboBox::drop-down {
             border: none;
             width: 22px;
+        }
+        QComboBox::down-arrow {
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 6px solid #435f77;
+        }
+        QSpinBox {
+            padding-right: 26px;
+        }
+        QSpinBox::up-button, QSpinBox::down-button {
+            subcontrol-origin: border;
+            width: 20px;
+            border-left: 1px solid #cbddeb;
+            background-color: #f4f9fe;
+        }
+        QSpinBox::up-button {
+            subcontrol-position: top right;
+            border-top-right-radius: 6px;
+        }
+        QSpinBox::down-button {
+            subcontrol-position: bottom right;
+            border-bottom-right-radius: 6px;
+        }
+        QSpinBox::up-button:hover, QSpinBox::down-button:hover {
+            background-color: #deeffc;
+        }
+        QSpinBox::up-arrow {
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-bottom: 5px solid #435f77;
+        }
+        QSpinBox::down-arrow {
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 5px solid #435f77;
         }
         QComboBox QAbstractItemView {
             background-color: #ffffff;
@@ -185,6 +232,9 @@ MainWindow::MainWindow(QWidget *parent)
         Q_EMIT changed(true);
     });
     auto configContainer = new QWidget(this);
+    /* White like the tab pane, instead of the default grey. */
+    configContainer->setStyleSheet(
+        QStringLiteral("background-color: #ffffff;"));
     auto configLayout = new QVBoxLayout(configContainer);
     configLayout->setContentsMargins(0, 0, 0, 0);
     configLayout->setSpacing(0);
