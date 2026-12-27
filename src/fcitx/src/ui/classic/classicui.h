@@ -36,9 +36,6 @@
 #ifdef ENABLE_X11
 #include "xcb_public.h"
 #endif
-#ifdef WAYLAND_FOUND
-#include "wayland_public.h"
-#endif
 #ifdef ENABLE_DBUS
 #endif
 
@@ -71,14 +68,8 @@ FCITX_CONFIGURATION(
 
     OptionWithAnnotation<std::string, FontAnnotation> font{
         this, "Font", _("Font"), "Sans 10"};
-    OptionWithAnnotation<bool, ToolTipAnnotation> perScreenDPI{
-        this,
-        "PerScreenDPI",
-        _("Use Per Screen DPI on X11"),
-        false,
-        {},
-        {},
-        {_("This option will be always disabled on XWayland.")}};);
+    Option<bool> perScreenDPI{this, "PerScreenDPI",
+                              _("Use Per Screen DPI on X11"), false};);
 
 class ClassicUI final : public UserInterface {
 public:
@@ -86,8 +77,6 @@ public:
     ~ClassicUI();
 
     FCITX_ADDON_DEPENDENCY_LOADER(xcb, instance_->addonManager());
-    FCITX_ADDON_DEPENDENCY_LOADER(wayland, instance_->addonManager());
-    FCITX_ADDON_DEPENDENCY_LOADER(waylandim, instance_->addonManager());
     FCITX_ADDON_DEPENDENCY_LOADER(dbus, instance_->addonManager());
     Instance *instance() const { return instance_; }
     const Configuration *getConfig() const override;
@@ -124,12 +113,6 @@ private:
     std::unique_ptr<HandlerTableEntry<XCBConnectionClosed>> xcbClosedCallback_;
 #endif
 
-#ifdef WAYLAND_FOUND
-    std::unique_ptr<HandlerTableEntry<WaylandConnectionCreated>>
-        waylandCreatedCallback_;
-    std::unique_ptr<HandlerTableEntry<WaylandConnectionClosed>>
-        waylandClosedCallback_;
-#endif
 
     std::unique_ptr<EventSource> deferedReloadTheme_;
 #ifdef ENABLE_DBUS

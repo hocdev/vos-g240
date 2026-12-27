@@ -8,9 +8,6 @@ endif()
 # the classic UI shows the E/V state in the tray instead.
 add_subdirectory(notificationitem)
 
-if (WAYLAND_FOUND)
-add_subdirectory(wayland)
-endif()
 
 add_subdirectory(emoji)
 add_subdirectory(imselector)

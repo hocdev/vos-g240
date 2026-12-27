@@ -48,10 +48,6 @@
 #include "xcb_public.h"
 #include "xcbui.h"
 #endif
-#ifdef WAYLAND_FOUND
-#include "wayland_public.h"
-#include "waylandui.h"
-#endif
 #ifdef ENABLE_DBUS
 #include "fcitx-utils/dbus/variant.h"
 #include "dbus_public.h"
@@ -85,28 +81,6 @@ ClassicUI::ClassicUI(Instance *instance) : instance_(instance) {
     }
 #endif
 
-#ifdef WAYLAND_FOUND
-    if (auto *waylandAddon = wayland()) {
-        waylandCreatedCallback_ =
-            waylandAddon->call<IWaylandModule::addConnectionCreatedCallback>(
-                [this](const std::string &name, wl_display *display,
-                       FocusGroup *) {
-                    try {
-                        auto waylandui =
-                            std::make_unique<WaylandUI>(this, name, display);
-                        uis_[waylandui->name()] = std::move(waylandui);
-                        CLASSICUI_INFO()
-                            << "Created classicui for wayland display:" << name;
-                    } catch (const std::runtime_error &) {
-                    }
-                });
-        waylandClosedCallback_ =
-            waylandAddon->call<IWaylandModule::addConnectionClosedCallback>(
-                [this](const std::string &name, wl_display *) {
-                    uis_.erase("wayland:" + name);
-                });
-    }
-#endif
     deferedReloadTheme_ =
         instance_->eventLoop().addDeferEvent([this](EventSource *) {
             reloadTheme();
@@ -284,26 +258,8 @@ void ClassicUI::resume() {
 void ClassicUI::update(UserInterfaceComponent component,
                        InputContext *inputContext) {
     UIInterface *ui = nullptr;
-    if (inputContext->display().starts_with("wayland:") &&
-        !inputContext->frontendName().starts_with("wayland")) {
-        // If display is wayland, but frontend is not, then we can only do X11
-        // for now, though position is wrong. We don't know which is xwayland
-        // unfortunately, hopefully main display is X wayland.
-        // The position will be wrong anyway.
-#ifdef ENABLE_X11
-        if (auto *xcbAddon = xcb()) {
-            auto mainX11Display = xcbAddon->call<IXCBModule::mainDisplay>();
-            if (!mainX11Display.empty()) {
-                if (auto *uiPtr = findValue(uis_, "x11:" + mainX11Display)) {
-                    ui = uiPtr->get();
-                }
-            }
-        }
-#endif
-    } else {
-        if (auto *uiPtr = findValue(uis_, inputContext->display())) {
-            ui = uiPtr->get();
-        }
+    if (auto *uiPtr = findValue(uis_, inputContext->display())) {
+        ui = uiPtr->get();
     }
     CLASSICUI_DEBUG() << "Update component: " << static_cast<int>(component)
                       << " for IC program:" << inputContext->program()

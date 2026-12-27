@@ -50,9 +50,6 @@
 #include <xcb/xproto.h>
 #include "xcb_public.h"
 #endif
-#ifdef WAYLAND_FOUND
-#include "wayland_public.h"
-#endif
 
 #define FCITX_DBUS_SERVICE "org.fcitx.Fcitx5"
 #define FCITX_CONTROLLER_DBUS_INTERFACE "org.fcitx.Fcitx.Controller1"
@@ -600,60 +597,6 @@ public:
                                     "XCB addon is not available.");
     }
 
-    void openWaylandConnection(const std::string &name) {
-#ifdef WAYLAND_FOUND
-        if (auto *wayland = module_->wayland()) {
-            if (!wayland->call<IWaylandModule::openConnection>(name)) {
-                throw dbus::MethodCallError(
-                    "org.freedesktop.DBus.Error.InvalidArgs",
-                    "Failed to create wayland connection.");
-            }
-            return;
-        }
-#else
-        FCITX_UNUSED(name);
-#endif
-        throw dbus::MethodCallError("org.freedesktop.DBus.Error.InvalidArgs",
-                                    "Wayland addon is not available.");
-    }
-
-    void openWaylandConnectionSocket(UnixFD &fd) {
-#ifdef WAYLAND_FOUND
-        if (auto *wayland = module_->wayland()) {
-            if (!wayland->call<IWaylandModule::openConnectionSocketV2>(
-                    std::move(fd))) {
-                throw dbus::MethodCallError(
-                    "org.freedesktop.DBus.Error.InvalidArgs",
-                    "Failed to create wayland connection.");
-            }
-            return;
-        }
-#else
-        FCITX_UNUSED(fd);
-#endif
-        throw dbus::MethodCallError("org.freedesktop.DBus.Error.InvalidArgs",
-                                    "Wayland addon is not available.");
-    }
-
-    void reopenWaylandConnectionSocket(const std::string &name, UnixFD &fd) {
-#ifdef WAYLAND_FOUND
-        if (auto *wayland = module_->wayland()) {
-            if (!wayland->call<IWaylandModule::reopenConnectionSocketV2>(
-                    name, std::move(fd))) {
-                throw dbus::MethodCallError(
-                    "org.freedesktop.DBus.Error.InvalidArgs",
-                    "Failed to create wayland connection.");
-            }
-            return;
-        }
-#else
-        FCITX_UNUSED(name);
-        FCITX_UNUSED(fd);
-#endif
-        throw dbus::MethodCallError("org.freedesktop.DBus.Error.InvalidArgs",
-                                    "Wayland addon is not available.");
-    }
-
     std::string debugInfo() {
         std::stringstream ss;
         instance_->inputContextManager().foreachGroup([&ss](FocusGroup *group) {
@@ -791,12 +734,6 @@ private:
                                "a(sssibbbasas)");
     FCITX_OBJECT_VTABLE_METHOD(setAddonsState, "SetAddonsState", "a(sb)", "");
     FCITX_OBJECT_VTABLE_METHOD(openX11Connection, "OpenX11Connection", "s", "");
-    FCITX_OBJECT_VTABLE_METHOD(openWaylandConnection, "OpenWaylandConnection",
-                               "s", "");
-    FCITX_OBJECT_VTABLE_METHOD(openWaylandConnectionSocket,
-                               "OpenWaylandConnectionSocket", "h", "");
-    FCITX_OBJECT_VTABLE_METHOD(reopenWaylandConnectionSocket,
-                               "ReopenWaylandConnectionSocket", "sh", "");
     FCITX_OBJECT_VTABLE_METHOD(debugInfo, "DebugInfo", "", "s");
     FCITX_OBJECT_VTABLE_METHOD(refresh, "Refresh", "", "");
     FCITX_OBJECT_VTABLE_METHOD(checkUpdate, "CheckUpdate", "", "b");

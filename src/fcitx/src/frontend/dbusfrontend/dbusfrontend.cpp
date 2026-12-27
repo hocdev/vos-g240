@@ -57,14 +57,6 @@ enum {
 
 using DBusBlockedEvent = dbus::DBusStruct<uint32_t, dbus::Variant>;
 
-bool useClientSideUI(Instance *instance) {
-    if (instance->userInterfaceManager().currentUI() != "kimpanel") {
-        return true;
-    }
-    const static DesktopType desktop = getDesktopType();
-    return desktop != DesktopType::GNOME;
-}
-
 bool x11UseClientSideUI() {
     static const bool value = checkBoolEnvVar("FCITX_X11_USE_CLIENT_SIDE_UI");
     return value;
@@ -415,10 +407,6 @@ public:
         CapabilityFlags flags = rawCapabilityFlags_;
         if (display().starts_with("x11:")) {
             if (!x11UseClientSideUI()) {
-                flags = flags.unset(CapabilityFlag::ClientSideInputPanel);
-            }
-        } else if (display().starts_with("wayland:")) {
-            if (!useClientSideUI(im_->instance())) {
                 flags = flags.unset(CapabilityFlag::ClientSideInputPanel);
             }
         }

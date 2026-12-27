@@ -1965,7 +1965,11 @@ int Instance::state() {
 
 void Instance::toggle() {
     FCITX_D();
-    if (auto *ic = mostRecentInputContext()) {
+    auto *ic = mostRecentInputContext();
+    if (!ic) {
+        ic = d->icManager_.dummyInputContext();
+    }
+    if (ic) {
         CheckInputMethodChanged imChangedRAII(ic, d);
         toggle(ic, InputMethodSwitchedReason::Other);
     }
@@ -2117,19 +2121,12 @@ void Instance::flushUI() {
 }
 
 int scoreForGroup(FocusGroup *group, const std::string &displayHint) {
-    // Hardcode wayland over X11.
     if (displayHint.empty()) {
         if (group->display() == "x11:") {
             return 2;
         }
         if (group->display().starts_with("x11:")) {
             return 1;
-        }
-        if (group->display() == "wayland:") {
-            return 4;
-        }
-        if (group->display().starts_with("wayland:")) {
-            return 3;
         }
     } else {
         if (group->display() == displayHint) {

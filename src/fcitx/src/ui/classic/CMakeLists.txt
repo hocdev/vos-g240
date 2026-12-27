@@ -1,30 +1,15 @@
-if (ENABLE_X11 OR WAYLAND_FOUND)
+if (ENABLE_X11)
 
 add_subdirectory(themes)
 
 set(CLASSICUI_SRCS)
 set(CLASSICUI_LIBS)
-if (WAYLAND_FOUND)
-    set(CLASSICUI_SRCS ${CLASSICUI_SRCS}
-        waylandui.cpp waylandwindow.cpp waylandshmwindow.cpp
-        waylandpointer.cpp buffer.cpp waylandinputwindow.cpp waylandcandidatemenu.cpp
-        waylandcursor.cpp waylandcursortheme.cpp)
-    set(CLASSICUI_LIBS ${CLASSICUI_LIBS}
-        Fcitx5::Module::Wayland Fcitx5::Module::WaylandIM Wayland::Client Fcitx5::Wayland::Core
-        Wayland::Cursor
-        Fcitx5::Wayland::InputMethod Fcitx5::Wayland::InputMethodV2
-        Fcitx5::Wayland::ExtBackgroundEffect
-        Fcitx5::Wayland::FractionalScale Fcitx5::Wayland::Viewporter
-        Fcitx5::Wayland::CursorShape)
-else()
-endif()
-
 if (ENABLE_X11)
     set(CLASSICUI_SRCS ${CLASSICUI_SRCS}
         xcbui.cpp xcbwindow.cpp xcbtraywindow.cpp xcbinputwindow.cpp
         xcbcandidatemenu.cpp xcbmenu.cpp)
     set(CLASSICUI_LIBS ${CLASSICUI_LIBS} PkgConfig::CairoXCB Fcitx5::Module::XCB
-        XCB::AUX XCB::ICCCM XCB::XINERAMA XCB::RANDR XCB::EWMH)
+        XCB::AUX XCB::ICCCM XCB::XINERAMA XCB::RANDR XCB::EWMH XCB::KEYSYMS XCB::XINPUT)
 endif()
 
 if (ENABLE_DBUS)

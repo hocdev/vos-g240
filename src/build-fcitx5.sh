@@ -41,7 +41,7 @@ build_cmake_component() {
 }
 
 build_cmake_component xcb-imdkit-1.0.9
-build_cmake_component fcitx5-5.1.25 -DENABLE_WAYLAND=OFF -DENABLE_TEST=OFF \
+build_cmake_component fcitx5-5.1.25 -DENABLE_TEST=OFF \
   -DENABLE_TESTING_ADDONS=OFF -DENABLE_EMOJI=OFF
 build_cmake_component fcitx5-gtk-5.1.8 -DENABLE_GTK4_IM_MODULE=OFF -DENABLE_GIR=OFF
 build_cmake_component fcitx5-qt-5.1.17 -DENABLE_QT6=OFF
@@ -123,7 +123,7 @@ installed_kb="$(compute_installed_size "$stage")"
 
 cat >"$stage/DEBIAN/control" <<EOF
 Package: fcitx5
-Version: 5.1.25-1+vos27
+Version: 5.1.25-1+vos29
 Architecture: $arch
 Maintainer: VOS Desktop
 Installed-Size: $installed_kb
@@ -138,4 +138,4 @@ Description: Fcitx 5 input framework with Vietnamese input method for VOS
  GTK and Qt frontends, and the Qt configuration tool.
 EOF
 
-package_deb "$stage" "$output/fcitx5_5.1.25-1+vos27_${arch}.deb"
+package_deb "$stage" "$output/fcitx5_5.1.25-1+vos29_${arch}.deb"
