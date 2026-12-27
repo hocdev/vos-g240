@@ -62,49 +62,6 @@ headerbar,
   box-shadow: none;
 }
 
-headerbar button.titlebutton,
-.titlebar button.titlebutton,
-headerbar button.titlebutton.close,
-.titlebar button.titlebutton.close {
-  min-width: 28px;
-  min-height: 28px;
-  padding: 0;
-  margin: 2px;
-  border-radius: 9999px;
-  transition: none;
-  transition-duration: 0ms;
-}
-
-headerbar button.titlebutton:hover,
-headerbar button.titlebutton:active,
-.titlebar button.titlebutton:hover,
-.titlebar button.titlebutton:active {
-  transition: none;
-  transition-duration: 0ms;
-}
-
-headerbar button.titlebutton.close:hover,
-headerbar button.titlebutton.close:active,
-.titlebar button.titlebutton.close:hover,
-.titlebar button.titlebutton.close:active {
-  background-color: #e5484d;
-  background-image: none;
-  border-color: transparent;
-  box-shadow: none;
-  color: #ffffff;
-  -gtk-icon-shadow: none;
-  transition: none;
-  transition-duration: 0ms;
-}
-
-headerbar button.titlebutton.close:hover image,
-headerbar button.titlebutton.close:active image,
-.titlebar button.titlebutton.close:hover image,
-.titlebar button.titlebutton.close:active image {
-  -gtk-icon-source: url("file:///usr/share/icons/FoundDark/actions/16/window-close-symbolic.png");
-  -gtk-icon-shadow: none;
-}
-
 separator,
 paned > separator {
   background-color: @borders;

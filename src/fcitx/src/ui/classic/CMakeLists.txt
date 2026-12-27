@@ -28,13 +28,12 @@ if (ENABLE_X11)
 endif()
 
 if (ENABLE_DBUS)
-    set(CLASSICUI_SRCS ${CLASSICUI_SRCS} portalsettingmonitor.cpp)
     set(CLASSICUI_LIBS ${CLASSICUI_LIBS} Fcitx5::Module::DBus)
 endif()
 
 add_fcitx5_addon(classicui
     classicui.cpp window.cpp theme.cpp inputwindow.cpp candidatemenu.cpp candidatemenulayout.cpp
-    plasmathemewatchdog.cpp colorhelper.cpp ${CLASSICUI_SRCS}
+    colorhelper.cpp ${CLASSICUI_SRCS}
     )
 
 if (ENABLE_X11)

@@ -318,6 +318,17 @@ void VietnameseState::handleBinhAmKeyEvent(KeyEvent &event) {
         }
 
         if (key.check(FcitxKey_Return) || key.check(FcitxKey_KP_Enter)) {
+            // Confirm the highlighted candidate (e.g. after moving with
+            // the arrow keys) so its tone marks are committed, exactly
+            // like clicking it with the mouse.
+            if (candidateList && !candidateList->empty()) {
+                const int cursor = candidateList->cursorIndex() >= 0
+                                       ? candidateList->cursorIndex()
+                                       : 0;
+                candidateList->candidate(cursor).select(ic_);
+                event.filterAndAccept();
+                return;
+            }
             std::string raw;
             for (const auto &part : selectedParts_) {
                 raw += part.first;

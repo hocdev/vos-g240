@@ -33,6 +33,7 @@
 #include "fcitx-utils/color.h"
 #include "fcitx-utils/connectableobject.h"
 #include "fcitx-utils/eventloopinterface.h"
+#include "fcitx-utils/event.h"
 #include "fcitx-utils/log.h"
 #include "fcitx-utils/rect.h"
 #include "fcitx-utils/signals.h"
@@ -492,14 +493,13 @@ void XCBMenu::update() {
     items_.erase(items_.begin() + actions.size(), items_.end());
     auto &theme = ui_->parent()->theme();
     auto *fontDesc = pango_font_description_from_string(
-        ui_->parent()->config().menuFont->c_str());
+        ui_->parent()->config().font->c_str());
     pango_context_set_font_description(context_.get(), fontDesc);
     pango_font_description_free(fontDesc);
     ui_->fontOption().setupPangoContext(context_.get());
 
     const auto &textMargin = *theme.menu->textMargin;
     int i = 0;
-    const auto &separator = theme.loadBackground(*theme.menu->separator);
     const auto &subMenu = theme.loadBackground(*theme.menu->subMenu);
     const auto &highlightMargin = *theme.menu->highlight->margin;
     size_t maxItemWidth = 0;
@@ -643,8 +643,7 @@ void XCBMenu::update() {
                 /*alpha=*/1.0);
     for (auto &item : items_) {
         if (item.isSeparator_) {
-            const ThemeImage &separator =
-                theme.loadBackground(*theme.menu->separator);
+            theme.loadBackground(*theme.menu->separator);
             theme.paint(c, *theme.menu->separator,
                         absolute<YGNodeLayoutGetLeft>(item.self_.get()),
                         absolute<YGNodeLayoutGetTop>(item.self_.get()),

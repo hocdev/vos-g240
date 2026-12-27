@@ -569,10 +569,8 @@ ThemeImage::ThemeImage(const IconTheme &iconTheme, const std::string &icon,
                        const ClassicUI *classicui)
     : size_(size) {
     bool preferTextIcon =
-        !label.empty() &&
-        ((icon == "input-keyboard" &&
-          hasTwoKeyboardInCurrentGroup(classicui->instance())) ||
-         *classicui->config().preferTextIcon);
+        !label.empty() && icon == "input-keyboard" &&
+        hasTwoKeyboardInCurrentGroup(classicui->instance());
     if (!preferTextIcon && !icon.empty()) {
         std::filesystem::path iconPath =
             iconTheme.findIconPath(icon, size, 1, gdkPixbufSupportedFormats());
@@ -772,7 +770,7 @@ ThemeImage::ThemeImage(const Theme &theme, const ActionImageConfig &cfg) {
 
 void ThemeImage::drawTextIcon(cairo_surface_t *surface,
                               const std::string &rawLabel, uint32_t size,
-                              const ClassicUIConfig &config) {
+                              const ClassicUIConfig & /*config*/) {
     auto [label, textWidth] = extractTextForLabel(rawLabel);
     auto *cr = cairo_create(surface);
     cairo_set_operator(cr, CAIRO_OPERATOR_SOURCE);
@@ -791,16 +789,16 @@ void ThemeImage::drawTextIcon(cairo_surface_t *surface,
     pango_layout_set_text(layout.get(), label.c_str(), label.size());
     PangoRectangle rect;
     PangoFontDescription *desc =
-        pango_font_description_from_string(config.trayFont->c_str());
+        pango_font_description_from_string("Sans Bold 10");
     pango_font_description_set_absolute_size(desc, pixelSize * PANGO_SCALE);
     pango_layout_set_font_description(layout.get(), desc);
     pango_font_description_free(desc);
     pango_layout_get_pixel_extents(layout.get(), &rect, nullptr);
     cairo_translate(cr, ((size - rect.width) * 0.5) - rect.x,
                     ((size - rect.height) * 0.5) - rect.y);
-    if (config.trayBorderColor->alpha()) {
+    {
         cairo_save(cr);
-        cairoSetSourceColor(cr, *config.trayBorderColor);
+        cairo_set_source_rgba(cr, 0, 0, 0, 1);
         pango_cairo_layout_path(cr, layout.get());
         cairo_set_line_width(cr, std::min(4, (pixelSize + 4) / 8));
         cairo_stroke(cr);
@@ -808,7 +806,7 @@ void ThemeImage::drawTextIcon(cairo_surface_t *surface,
     }
 
     cairo_save(cr);
-    cairoSetSourceColor(cr, *config.trayTextColor);
+    cairo_set_source_rgba(cr, 1, 1, 1, 1);
     pango_cairo_show_layout(cr, layout.get());
     cairo_restore(cr);
 

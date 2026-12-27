@@ -299,7 +299,7 @@ void InputWindow::setTextToMultilineLayout(InputContext *inputContext,
 }
 
 void InputWindow::setTextToLayout(
-    InputContext *inputContext, PangoLayout *layout,
+    InputContext * /*inputContext*/, PangoLayout *layout,
     PangoAttrListUniquePtr *attrList, PangoAttrListUniquePtr *highlightAttrList,
     std::initializer_list<std::reference_wrapper<const Text>> texts,
     TextType type) {
@@ -320,25 +320,6 @@ void InputWindow::setTextToLayout(
         appendText(line, newAttrList, newHighlightAttrList, text, type);
     }
 
-    const auto *entry = parent_->instance()->inputMethodEntry(inputContext);
-    if (*parent_->config().useInputMethodLanguageToDisplayText && entry &&
-        !entry->languageCode().empty()) {
-        if (auto *language =
-                pango_language_from_string(entry->languageCode().c_str())) {
-            if (newAttrList) {
-                auto *attr = pango_attr_language_new(language);
-                attr->start_index = 0;
-                attr->end_index = line.size();
-                pango_attr_list_insert(newAttrList, attr);
-            }
-            if (newHighlightAttrList) {
-                auto *attr = pango_attr_language_new(language);
-                attr->start_index = 0;
-                attr->end_index = line.size();
-                pango_attr_list_insert(newHighlightAttrList, attr);
-            }
-        }
-    }
 
     pango_layout_set_text(layout, line.c_str(), line.size());
     pango_layout_set_attributes(layout, newAttrList);
@@ -348,9 +329,7 @@ void InputWindow::setTextToLayout(
 std::pair<int, int> InputWindow::update(InputContext *inputContext) {
     hoverIndex_ = -1;
     menuCandidateIndex_ = -1;
-    if ((parent_->suspended() &&
-         parent_->instance()->currentUI() != "kimpanel") ||
-        !inputContext) {
+    if (parent_->suspended() || !inputContext) {
         visible_ = false;
         return {0, 0};
     }
@@ -602,7 +581,7 @@ void InputWindow::paint(cairo_t *cr, double width, double height) {
         const auto &highlightMargin = *theme.inputPanel->highlight->margin;
         const auto &clickMargin = *theme.inputPanel->highlight->clickMargin;
         auto highlightWidth = candidateWidth;
-        bool vertical = parent_->config().verticalCandidateList.value();
+        bool vertical = false;
         if (layoutHint_ == CandidateLayoutHint::Vertical) {
             vertical = true;
         } else if (layoutHint_ == CandidateLayoutHint::Horizontal) {
@@ -957,7 +936,7 @@ void InputWindow::updateYogaLayout() {
     // Add candidates node if there are candidates
     if (nCandidates_ > 0) {
         // Configure candidates node based on layout hint
-        bool vertical = parent_->config().verticalCandidateList.value();
+        bool vertical = false;
         if (layoutHint_ == CandidateLayoutHint::Vertical) {
             vertical = true;
         } else if (layoutHint_ == CandidateLayoutHint::Horizontal) {

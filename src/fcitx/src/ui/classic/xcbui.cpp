@@ -26,6 +26,7 @@
 #include <xcb/xproto.h>
 #include "fcitx-utils/endian_p.h"
 #include "fcitx-utils/eventloopinterface.h"
+#include "fcitx-utils/event.h"
 #include "fcitx-utils/macros.h"
 #include "fcitx-utils/misc.h"
 #include "fcitx-utils/rect.h"

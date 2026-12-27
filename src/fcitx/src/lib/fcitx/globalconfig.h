@@ -27,19 +27,7 @@ public:
     virtual ~GlobalConfig();
     bool activeByDefault() const;
 
-    /**
-     * Reset active state to the value of activeByDefault on Focus In.
-     *
-     * @see activeByDefault
-     * @return the reset policy, no for disable, all for always reset, program
-     * for only reset on program changes.
-     * @since 5.1.8
-     */
-    PropertyPropagatePolicy resetStateWhenFocusIn() const;
     bool showInputMethodInformation() const;
-    bool showInputMethodInformationWhenFocusIn() const;
-    bool compactInputMethodInformation() const;
-    bool showFirstInputMethodInformation() const;
     PropertyPropagatePolicy shareInputState() const;
     bool preeditEnabledByDefault() const;
 
@@ -50,54 +38,8 @@ public:
     const KeyList &defaultNextCandidate() const;
     int defaultPageSize() const;
 
-    /**
-     * Override the xkb option from display.
-     *
-     * This is only useful for custom xkb translation.
-     * Right now there is no way to read system xkb option from wayland.
-     * Instead, we can ask user for the fallback.
-     *
-     * @return override xkb option from system or not
-     * @since 5.0.14
-     */
-    bool overrideXkbOption() const;
 
-    /**
-     * The enforce the xkb option for custom xkb state.
-     *
-     * This is only useful for custom xkb translation.
-     * Right now there is no way to read system xkb option from wayland.
-     * Instead, we can ask user for the fallback.
-     *
-     * @return override xkb option
-     * @see GlobalConfig::overrideXkbOption
-     * @since 5.0.14
-     */
-    const std::string &customXkbOption() const;
 
-    /**
-     * Allow use input method in password field.
-     *
-     * @return whether allow use input method in password field.
-     * @since 5.1.2
-     */
-    bool allowInputMethodForPassword() const;
-
-    /**
-     * Show preedit when typing in password field.
-     *
-     * @return whether show preedit in password field.
-     * @since 5.1.2
-     */
-    bool showPreeditForPassword() const;
-
-    /**
-     * Number of minutes that fcitx will automatically save user data.
-     *
-     * @return the period of auto save
-     * @since 5.1.2
-     */
-    int autoSavePeriod() const;
 
     const std::vector<std::string> &enabledAddons() const;
     const std::vector<std::string> &disabledAddons() const;

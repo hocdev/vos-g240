@@ -123,7 +123,7 @@ installed_kb="$(compute_installed_size "$stage")"
 
 cat >"$stage/DEBIAN/control" <<EOF
 Package: fcitx5
-Version: 5.1.25-1+vos23
+Version: 5.1.25-1+vos25
 Architecture: $arch
 Maintainer: VOS Desktop
 Installed-Size: $installed_kb
@@ -138,4 +138,4 @@ Description: Fcitx 5 input framework with Vietnamese input method for VOS
  GTK and Qt frontends, and the Qt configuration tool.
 EOF
 
-package_deb "$stage" "$output/fcitx5_5.1.25-1+vos23_${arch}.deb"
+package_deb "$stage" "$output/fcitx5_5.1.25-1+vos25_${arch}.deb"

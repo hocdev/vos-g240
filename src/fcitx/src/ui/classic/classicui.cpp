@@ -42,7 +42,6 @@
 #include "fcitx/userinterface.h"
 #include "common.h"
 #include "notificationitem_public.h"
-#include "plasmathemewatchdog.h"
 #include "theme.h"
 #ifdef ENABLE_X11
 #include <xcb/xcb.h>
@@ -56,24 +55,13 @@
 #ifdef ENABLE_DBUS
 #include "fcitx-utils/dbus/variant.h"
 #include "dbus_public.h"
-#include "portalsettingmonitor.h"
 #endif
 
 namespace fcitx::classicui {
 
 FCITX_DEFINE_LOG_CATEGORY(classicui_logcategory, "classicui");
 
-using AccentColorDBusType = FCITX_STRING_TO_DBUS_TYPE("(ddd)");
-
 ClassicUI::ClassicUI(Instance *instance) : instance_(instance) {
-#ifdef ENABLE_DBUS
-    if (auto *dbusAddon = dbus()) {
-        dbus::VariantTypeRegistry::defaultRegistry()
-            .registerType<AccentColorDBusType>();
-        settingMonitor_ = std::make_unique<PortalSettingMonitor>(
-            *dbusAddon->call<IDBusModule::bus>());
-    }
-#endif
 
     reloadConfig();
 
@@ -126,7 +114,6 @@ ClassicUI::ClassicUI(Instance *instance) : instance_(instance) {
         });
     deferedReloadTheme_->setEnabled(false);
 
-    // Since kimpanel may call classicui
     persistentEventHandlers_.emplace_back(instance_->watchEvent(
         EventType::FocusGroupFocusChanged, EventWatcherPhase::Default,
         [this](Event &event) {
@@ -140,9 +127,7 @@ ClassicUI::ClassicUI(Instance *instance) : instance_(instance) {
         }));
     persistentEventHandlers_.emplace_back(instance_->watchEvent(
         EventType::UIChanged, EventWatcherPhase::Default, [this](Event &) {
-            if (instance_->currentUI() == "kimpanel") {
-                deferedReloadTheme_->setOneShot();
-            } else if (instance_->currentUI() == "classicui") {
+            if (instance_->currentUI() == "classicui") {
                 deferedReloadTheme_->setOneShot();
             }
         }));
@@ -156,99 +141,9 @@ void ClassicUI::reloadConfig() {
 }
 
 void ClassicUI::reloadTheme() {
-#ifdef ENABLE_DBUS
-    auto parseMessage = [this](const dbus::Variant &variant) {
-        if (variant.signature() == "u") {
-            auto color = variant.dataAs<uint32_t>();
-            auto oldIsDark = isDark_;
-            isDark_ = (color == 1);
-            if (oldIsDark != isDark_) {
-                CLASSICUI_DEBUG() << "XDG Portal AppearanceChanged "
-                                     "isDark"
-                                  << isDark_;
-                deferedReloadTheme_->setOneShot();
-            }
-        }
-    };
-
-    if (dbus()) {
-        if (*config_.useDarkTheme) {
-            if (!darkModeEntry_ && settingMonitor_) {
-                darkModeEntry_ = settingMonitor_->watch(
-                    "org.freedesktop.appearance", "color-scheme", parseMessage);
-            }
-        } else {
-            darkModeEntry_.reset();
-        }
-    }
-#endif
-
-    bool hasPlasmaTheme =
-        instance_->currentUI() == "kimpanel" ||
-        (*config_.theme == PlasmaThemeName) ||
-        (*config_.useDarkTheme && *config_.themeDark == PlasmaThemeName);
-
-    if (hasPlasmaTheme) {
-        if (!plasmaThemeWatchdog_ && PlasmaThemeWatchdog::isAvailable()) {
-            try {
-                plasmaThemeWatchdog_ = std::make_unique<PlasmaThemeWatchdog>(
-                    &instance_->eventLoop(), [this]() {
-                        CLASSICUI_DEBUG() << "Reload plasma theme";
-                        reloadTheme();
-                    });
-            } catch (...) {
-            }
-        }
-    } else {
-        plasmaThemeWatchdog_.reset();
-    }
-
-    std::string_view themeName = (*config_.useDarkTheme && isDark_)
-                                     ? *config_.themeDark
-                                     : *config_.theme;
-
-    if (instance_->currentUI() == "kimpanel") {
-        if (plasmaThemeWatchdog_) {
-            themeName = "plasma";
-        }
-    }
-
-    theme_.load(themeName);
-
-#ifdef ENABLE_DBUS
-    auto parseAccentColor = [this](const dbus::Variant &variant) {
-        if (variant.signature() == "(ddd)") {
-            auto dbuscolor = variant.dataAs<AccentColorDBusType>();
-            Color color;
-            color.setAlphaF(1);
-            color.setRedF(std::get<0>(dbuscolor));
-            color.setGreenF(std::get<1>(dbuscolor));
-            color.setBlueF(std::get<2>(dbuscolor));
-            if (!accentColor_ || *accentColor_ != color) {
-                accentColor_ = color;
-                CLASSICUI_DEBUG() << "XDG Portal AccentColor changed "
-                                     "color: "
-                                  << accentColor_;
-                deferedReloadTheme_->setOneShot();
-            }
-        }
-    };
-
-    if (dbus()) {
-        if (*config_.useAccentColor) {
-            if (!accentColorEntry_ && settingMonitor_) {
-                accentColorEntry_ =
-                    settingMonitor_->watch("org.freedesktop.appearance",
-                                           "accent-color", parseAccentColor);
-            }
-        } else {
-            accentColorEntry_.reset();
-            accentColor_ = std::nullopt;
-        }
-    }
-#endif
-
-    theme_.populateColor(accentColor_);
+    // VOS always uses the built-in default theme.
+    theme_.load("default");
+    theme_.populateColor(std::nullopt);
 }
 
 void ClassicUI::suspend() {
@@ -263,53 +158,7 @@ void ClassicUI::suspend() {
     eventHandlers_.clear();
 }
 
-const Configuration *ClassicUI::getConfig() const {
-    auto themeDirs = StandardPaths::global().locate(
-        StandardPathsType::PkgData, "themes",
-        [](const std::filesystem::path &path) {
-            std::error_code ec;
-            return std::filesystem::is_directory(path, ec);
-        });
-    std::map<std::string, std::string, std::less<>> themes;
-    for (const auto &[themeName, _] : themeDirs) {
-        auto file = StandardPaths::global().open(
-            StandardPathsType::PkgData,
-            std::filesystem::path("themes") / themeName / "theme.conf",
-            Theme::isSystemThemeName(themeName.string())
-                ? StandardPathsMode::System
-                : StandardPathsMode::Default);
-        if (file.fd() < 0) {
-            continue;
-        }
-        RawConfig config;
-        readFromIni(config, file.fd());
-
-        ThemeConfig themeConfig;
-        themeConfig.load(config);
-        if (!themeConfig.metadata.value()
-                 .name.value()
-                 .defaultString()
-                 .empty()) {
-            themes[themeName] =
-                themeConfig.metadata.value().name.value().match();
-        }
-    }
-
-    bool plasmaTheme = false;
-    if (PlasmaThemeWatchdog::isAvailable()) {
-        if (auto iter = themes.find(PlasmaThemeName); iter != themes.end()) {
-            themes.erase(iter);
-        }
-        themes.emplace(PlasmaThemeName, _("KDE Plasma (Experimental)"));
-        plasmaTheme = true;
-    }
-
-    config_.theme.annotation().setThemes({themes.begin(), themes.end()},
-                                         plasmaTheme);
-    config_.themeDark.annotation().setThemes({themes.begin(), themes.end()},
-                                             plasmaTheme);
-    return &config_;
-}
+const Configuration *ClassicUI::getConfig() const { return &config_; }
 
 UIInterface *ClassicUI::uiForEvent(Event &event) {
     if (suspended_) {
@@ -477,47 +326,6 @@ public:
     }
 };
 
-const fcitx::Configuration *
-ClassicUI::getSubConfig(const std::string &path) const {
-    if (!path.starts_with("theme/")) {
-        return nullptr;
-    }
-
-    auto name = path.substr(6);
-    if (!ThemeNameConstrain{}.check(name)) {
-        return nullptr;
-    }
-
-    subconfigTheme_.load(name);
-    return &subconfigTheme_;
-}
-
-void ClassicUI::setSubConfig(const std::string &path,
-                             const fcitx::RawConfig &config) {
-    if (!path.starts_with("theme/")) {
-        return;
-    }
-    auto name = path.substr(6);
-    if (!ThemeNameConstrain{}.check(name)) {
-        return;
-    }
-
-    if (Theme::isSystemThemeName(name)) {
-        return;
-    }
-
-    auto &theme = name == theme_.name() ? theme_ : subconfigTheme_;
-    if (&theme == &subconfigTheme_) {
-        // Fill the system value.
-        getSubConfig(path);
-    } else {
-        deferedReloadTheme_->setOneShot();
-    }
-    theme.load(name, config);
-    safeSaveAsIni(theme, StandardPathsType::PkgData,
-                  std::filesystem::path("themes") / name / "theme.conf");
-}
-
 std::vector<unsigned char> ClassicUI::labelIcon(const std::string &label,
                                                 unsigned int size) {
     std::vector<unsigned char> data;
@@ -531,11 +339,6 @@ std::vector<unsigned char> ClassicUI::labelIcon(const std::string &label,
     return data;
 }
 
-bool ClassicUI::preferTextIcon() const { return *config_.preferTextIcon; }
-
-bool ClassicUI::showLayoutNameInIcon() const {
-    return *config_.showLayoutNameInIcon;
-}
 
 } // namespace fcitx::classicui
 

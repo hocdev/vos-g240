@@ -74,11 +74,6 @@ FCITX_CONFIGURATION(
                                  _("Activate input method by default")};
     OptionWithAnnotation<PropertyPropagatePolicy,
                          PropertyPropagatePolicyI18NAnnotation>
-        resetStateWhenFocusIn{this, "resetStateWhenFocusIn",
-                              _("Reset state on Focus In"),
-                              PropertyPropagatePolicy::No};
-    OptionWithAnnotation<PropertyPropagatePolicy,
-                         PropertyPropagatePolicyI18NAnnotation>
         shareState{this, "ShareInputState", _("Share Input State"),
                    isAndroid() ? PropertyPropagatePolicy::All
                                : PropertyPropagatePolicy::No};
@@ -88,51 +83,16 @@ FCITX_CONFIGURATION(
     Option<bool> showInputMethodInformation{
         this, "ShowInputMethodInformation",
         _("Show Input Method Information when switch input method"), true};
-    Option<bool> showInputMethodInformationWhenFocusIn{
-        this, "showInputMethodInformationWhenFocusIn",
-        _("Show Input Method Information when changing focus"), false};
-    Option<bool> compactInputMethodInformation{
-        this, "CompactInputMethodInformation",
-        _("Show compact input method information"), true};
-    Option<bool> showFirstInputMethodInformation{
-        this, "ShowFirstInputMethodInformation",
-        _("Show first input method information"), true};
     ConditionalHidden<true, Option<int, IntConstrain>> defaultPageSize{
         this, "DefaultPageSize", _("Default Candidates per page"), 5,
         IntConstrain(1, 10)};
-    ConditionalHidden<true, OptionWithAnnotation<bool, ToolTipAnnotation>>
-        overrideXkbOption{
-            this,
-            "OverrideXkbOption",
-            _("Override XKB Option"),
-            false,
-            {},
-            {},
-            {_("Override the XKB option from display server.")}};
-    ConditionalHidden<true, Option<std::string>> customXkbOption{
-        this, "CustomXkbOption", _("Custom XKB Option"), ""};
     HiddenOption<std::vector<std::string>> enabledAddons{
         this, "EnabledAddons", "Force Enabled Addons"};
     HiddenOption<std::vector<std::string>> disabledAddons{
         this, "DisabledAddons", "Force Disabled Addons"};
     HiddenOption<bool> preloadInputMethod{
         this, "PreloadInputMethod",
-        "Preload input method to be used by default", true};
-    Option<bool> allowInputMethodForPassword{
-        this, "AllowInputMethodForPassword",
-        _("Allow input method in the password field"), false};
-    Option<bool> showPreeditForPassword{
-        this, "ShowPreeditForPassword",
-        _("Show preedit text when typing password"), false};
-    Option<int, IntConstrain, DefaultMarshaller<int>, ToolTipAnnotation>
-        autoSavePeriod{this,
-                       "AutoSavePeriod",
-                       _("Interval of saving user data in minutes"),
-                       30,
-                       IntConstrain(0, 1440),
-                       {},
-                       {_("If value is 0, the user data may only be saved when "
-                          "fcitx quits (e.g. logout).")}};);
+        "Preload input method to be used by default", true};);
 
 FCITX_CONFIGURATION(
     GlobalConfig,
@@ -167,30 +127,14 @@ bool GlobalConfig::activeByDefault() const {
     return d->behavior->activeByDefault.value();
 }
 
-PropertyPropagatePolicy GlobalConfig::resetStateWhenFocusIn() const {
-    FCITX_D();
-    return d->behavior->resetStateWhenFocusIn.value();
-}
 
 bool GlobalConfig::showInputMethodInformation() const {
     FCITX_D();
     return d->behavior->showInputMethodInformation.value();
 }
 
-bool GlobalConfig::showInputMethodInformationWhenFocusIn() const {
-    FCITX_D();
-    return d->behavior->showInputMethodInformationWhenFocusIn.value();
-}
 
-bool GlobalConfig::compactInputMethodInformation() const {
-    FCITX_D();
-    return d->behavior->compactInputMethodInformation.value();
-}
 
-bool GlobalConfig::showFirstInputMethodInformation() const {
-    FCITX_D();
-    return d->behavior->showFirstInputMethodInformation.value();
-}
 
 PropertyPropagatePolicy GlobalConfig::shareInputState() const {
     FCITX_D();
@@ -227,15 +171,6 @@ int GlobalConfig::defaultPageSize() const {
     return d->behavior->defaultPageSize.value();
 }
 
-bool GlobalConfig::overrideXkbOption() const {
-    FCITX_D();
-    return d->behavior->overrideXkbOption.value();
-}
-
-const std::string &GlobalConfig::customXkbOption() const {
-    FCITX_D();
-    return d->behavior->customXkbOption.value();
-}
 
 const std::vector<std::string> &GlobalConfig::enabledAddons() const {
     FCITX_D();
@@ -262,20 +197,8 @@ bool GlobalConfig::preloadInputMethod() const {
     return *d->behavior->preloadInputMethod;
 }
 
-bool GlobalConfig::allowInputMethodForPassword() const {
-    FCITX_D();
-    return *d->behavior->allowInputMethodForPassword;
-}
 
-bool GlobalConfig::showPreeditForPassword() const {
-    FCITX_D();
-    return *d->behavior->showPreeditForPassword;
-}
 
-int GlobalConfig::autoSavePeriod() const {
-    FCITX_D();
-    return *d->behavior->autoSavePeriod;
-}
 
 const Configuration &GlobalConfig::config() const {
     FCITX_D();

@@ -59,13 +59,11 @@ headerbar button:not(.titlebutton),
 }
 
 headerbar.default-decoration button.titlebutton {
-    min-height: 23px;
-    min-width: 23px;
-    box-shadow:none;
-    margin-right: -1px;
-    margin-left: -1px;
-    padding: 6px;
+    min-height: 28px;
+    min-width: 28px;
     box-shadow: none;
+    margin: 2px;
+    padding: 0;
 }
 
 .titlebar label
@@ -90,6 +88,10 @@ headerbar button.titlebutton.minimize,
 .titlebar button.titlebutton.maximized,
 .titlebar button.titlebutton.minimize
 {
+    min-width: 28px;
+    min-height: 28px;
+    margin: 2px;
+    padding: 0;
     background: none;
     color: @theme_fg_color;
     background-color: transparent;
@@ -97,13 +99,14 @@ headerbar button.titlebutton.minimize,
     background-repeat: no-repeat;
     border: none;
     box-shadow: none;
-    border-radius: 6px;
-    padding: 7px;
+    border-radius: 50%;
+    transition: none;
+    transition-duration: 0ms;
 }
 
 .titlebar button.titlebutton.close
 {
-    margin-right: 1px;
+    margin-right: 2px;
 }
 
 /* button::close */
@@ -114,14 +117,34 @@ headerbar button.titlebutton.close,
 headerbar button.titlebutton.close:hover,
 .titlebar button.titlebutton.close:hover
 {
-    background-color: @destructive_color;
-    color: #FFF;
+    background-color: #e5484d;
+    background-image: none;
+    border-color: transparent;
+    box-shadow: none;
+    color: #ffffff;
+    -gtk-icon-shadow: none;
+    transition: none;
+    transition-duration: 0ms;
 }
 headerbar button.titlebutton.close:active,
 .titlebar button.titlebutton.close:active
 {
-    background-color: shade(@destructive_color, 0.81);
-    color: #FFF;
+    background-color: #d6374b;
+    background-image: none;
+    border-color: transparent;
+    box-shadow: none;
+    color: #ffffff;
+    -gtk-icon-shadow: none;
+    transition: none;
+    transition-duration: 0ms;
+}
+headerbar button.titlebutton.close:hover image,
+headerbar button.titlebutton.close:active image,
+.titlebar button.titlebutton.close:hover image,
+.titlebar button.titlebutton.close:active image
+{
+    -gtk-icon-source: url("file:///usr/share/icons/FoundDark/actions/16/window-close-symbolic.png");
+    -gtk-icon-shadow: none;
 }
 
 /* button::minimize and maximize */

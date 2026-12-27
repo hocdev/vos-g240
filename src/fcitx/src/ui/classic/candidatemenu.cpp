@@ -80,7 +80,7 @@ bool CandidateMenu::show(InputContext *inputContext, size_t candidateIndex) {
     const auto &separator = theme.loadBackground(*menu.separator);
 
     auto *fontDescription =
-        pango_font_description_from_string(parent_->config().menuFont->c_str());
+        pango_font_description_from_string(parent_->config().font->c_str());
     pango_context_set_font_description(context_.get(), fontDescription);
     pango_layout_set_font_description(layout_.get(), fontDescription);
     pango_font_description_free(fontDescription);

@@ -176,8 +176,6 @@ public:
         eventWatchers_;
     std::unique_ptr<EventSource> uiUpdateEvent_;
 
-    uint64_t idleStartTimestamp_ = now(CLOCK_MONOTONIC);
-    std::unique_ptr<EventSourceTime> periodicalSave_;
 
     FCITX_DEFINE_SIGNAL_PRIVATE(Instance, CommitFilter);
     FCITX_DEFINE_SIGNAL_PRIVATE(Instance, OutputFilter);
@@ -197,7 +195,6 @@ public:
 
     std::vector<ScopedConnection> connections_;
     std::unique_ptr<EventSourceTime> imGroupInfoTimer_;
-    std::unique_ptr<EventSourceTime> focusInImInfoTimer_;
 
 #ifdef ENABLE_KEYBOARD
     std::unordered_map<
@@ -213,9 +210,7 @@ public:
 
     bool restart_ = false;
 
-    AddonInstance *notifications_ = nullptr;
 
-    std::string lastGroup_;
 
     bool virtualKeyboardAutoShow_ = true;
 

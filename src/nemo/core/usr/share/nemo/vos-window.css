@@ -103,32 +103,12 @@ window.nemo-window:not(.nemo-desktop-window) headerbar.nemo-window-headerbar .na
     color: #18293a;
 }
 
-window.nemo-window:not(.nemo-desktop-window) headerbar.nemo-window-headerbar button.titlebutton {
-    background-color: transparent;
-    background-image: none;
-    color: #24374a;
-    border: none;
-    border-radius: 9999px;
-    box-shadow: none;
-}
-
-window.nemo-window:not(.nemo-desktop-window) headerbar.nemo-window-headerbar button.titlebutton:hover {
+window.nemo-window:not(.nemo-desktop-window) headerbar.nemo-window-headerbar button.titlebutton:not(.close):hover {
     background-color: rgba(255, 255, 255, 0.58);
 }
 
-window.nemo-window:not(.nemo-desktop-window) headerbar.nemo-window-headerbar button.titlebutton:active {
+window.nemo-window:not(.nemo-desktop-window) headerbar.nemo-window-headerbar button.titlebutton:not(.close):active {
     background-color: rgba(255, 255, 255, 0.82);
-}
-
-window.nemo-window:not(.nemo-desktop-window) headerbar.nemo-window-headerbar button.titlebutton.close:hover,
-window.nemo-window:not(.nemo-desktop-window) headerbar.nemo-window-headerbar button.titlebutton.close:active {
-    background-color: #e84a5f;
-    color: #ffffff;
-}
-
-window.nemo-window:not(.nemo-desktop-window) headerbar.nemo-window-headerbar button.titlebutton.close:hover image,
-window.nemo-window:not(.nemo-desktop-window) headerbar.nemo-window-headerbar button.titlebutton.close:active image {
-    -gtk-icon-source: url("file:///usr/share/icons/FoundDark/actions/16/window-close-symbolic.png");
 }
 
 /* Inline navigation, path, and search bar inside the content card below tabs */
@@ -534,36 +514,9 @@ window.vos-preferences-dialog headerbar:backdrop {
     padding: 4px 10px;
 }
 
-dialog.vos-preferences-dialog headerbar button.titlebutton,
-window.vos-preferences-dialog headerbar button.titlebutton {
-    background-color: transparent;
-    background-image: none;
-    color: #24374a;
-    border: none;
-    border-radius: 9999px;
-    box-shadow: none;
-    min-width: 30px;
-    min-height: 30px;
-}
-
-dialog.vos-preferences-dialog headerbar button.titlebutton:hover,
-window.vos-preferences-dialog headerbar button.titlebutton:hover {
+dialog.vos-preferences-dialog headerbar button.titlebutton:not(.close):hover,
+window.vos-preferences-dialog headerbar button.titlebutton:not(.close):hover {
     background-color: rgba(255, 255, 255, 0.58);
-}
-
-dialog.vos-preferences-dialog headerbar button.titlebutton.close:hover,
-dialog.vos-preferences-dialog headerbar button.titlebutton.close:active,
-window.vos-preferences-dialog headerbar button.titlebutton.close:hover,
-window.vos-preferences-dialog headerbar button.titlebutton.close:active {
-    background-color: #e84a5f;
-    color: #ffffff;
-}
-
-dialog.vos-preferences-dialog headerbar button.titlebutton.close:hover image,
-dialog.vos-preferences-dialog headerbar button.titlebutton.close:active image,
-window.vos-preferences-dialog headerbar button.titlebutton.close:hover image,
-window.vos-preferences-dialog headerbar button.titlebutton.close:active image {
-    -gtk-icon-source: url("file:///usr/share/icons/FoundDark/actions/16/window-close-symbolic.png");
 }
 
 dialog.vos-preferences-dialog box,

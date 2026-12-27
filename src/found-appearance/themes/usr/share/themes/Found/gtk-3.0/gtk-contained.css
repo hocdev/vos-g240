@@ -1886,10 +1886,7 @@ messagedialog.csd decoration { border-radius: 0; box-shadow: 0 1px 2px rgba(0, 0
 
 button.titlebutton { text-shadow: 0 1px rgba(255, 255, 255, 0.769231); -gtk-icon-shadow: 0 1px rgba(255, 255, 255, 0.769231); }
 
-button.titlebutton:not(.appmenu) { border-radius: 9999px; padding: 0; margin: 2px; min-width: 28px; min-height: 28px; transition: none; transition-duration: 0ms; }
-button.titlebutton:not(.appmenu):hover, button.titlebutton:not(.appmenu):active { transition: none; transition-duration: 0ms; }
-button.titlebutton.close:hover, button.titlebutton.close:active { background-color: #e5484d; background-image: none; border-color: transparent; box-shadow: none; color: #ffffff; transition: none; transition-duration: 0ms; }
-button.titlebutton.close:hover image, button.titlebutton.close:active image { -gtk-icon-source: url("file:///usr/share/icons/FoundDark/actions/16/window-close-symbolic.png"); -gtk-icon-shadow: none; }
+button.titlebutton:not(.appmenu) { border-radius: 50%; padding: 0; margin: 2px; min-width: 28px; min-height: 28px; }
 
 button.titlebutton:backdrop { -gtk-icon-shadow: none; }
 

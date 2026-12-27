@@ -1,6 +1,4 @@
 add_subdirectory(classic)
 
-if (ENABLE_DBUS)
-    add_subdirectory(kimpanel)
-    add_subdirectory(virtualkeyboard)
-endif()
+# VOS uses the classic UI (tray + candidate window) only; the Kimpanel
+# (KDE panel) and virtual keyboard UIs are not built.

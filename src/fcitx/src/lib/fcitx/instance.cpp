@@ -49,7 +49,6 @@
 #include "fcitx-utils/stringutils.h"
 #include "fcitx-utils/textformatflags.h"
 #include "fcitx-utils/utf8.h"
-#include "../../modules/notifications/notifications_public.h"
 #include "addonmanager.h"
 #include "event.h"
 #include "focusgroup.h"
@@ -267,9 +266,6 @@ xkb_keymap *InstancePrivate::keymap(const std::string &display,
             xkbParam = std::make_tuple(DEFAULT_XKB_RULES, "pc101", "");
         }
     }
-    if (globalConfig_.overrideXkbOption()) {
-        std::get<2>(xkbParam) = globalConfig_.customXkbOption();
-    }
     names.rules = std::get<0>(xkbParam).c_str();
     names.model = std::get<1>(xkbParam).c_str();
     names.options = std::get<2>(xkbParam).c_str();
@@ -439,23 +435,14 @@ void InstancePrivate::showInputMethodInformation(InputContext *ic) {
     auto *inputState = ic->propertyFor(&inputStateFactory_);
     auto *engine = q->inputMethodEngine(ic);
     const auto *entry = q->inputMethodEntry(ic);
-    auto &imManager = q->inputMethodManager();
 
-    if (!inputState->isActive() &&
-        !globalConfig_.showFirstInputMethodInformation()) {
-        return;
-    }
 
     std::string display;
     if (engine) {
         auto subMode = engine->subMode(*entry, *ic);
         auto subModeLabel = engine->subModeLabel(*entry, *ic);
-        auto name = globalConfig_.compactInputMethodInformation() &&
-                            !entry->label().empty()
-                        ? entry->label()
-                        : entry->name();
-        if (globalConfig_.compactInputMethodInformation() &&
-            !subModeLabel.empty()) {
+        auto name = !entry->label().empty() ? entry->label() : entry->name();
+        if (!subModeLabel.empty()) {
             display = std::move(subModeLabel);
         } else if (subMode.empty()) {
             display = std::move(name);
@@ -466,10 +453,6 @@ void InstancePrivate::showInputMethodInformation(InputContext *ic) {
         display = _("{0} (Not available)", entry->name());
     } else {
         display = _("(Not available)");
-    }
-    if (!globalConfig_.compactInputMethodInformation() &&
-        imManager.groupCount() > 1) {
-        display = _("Group {0}: {1}", imManager.currentGroup().name(), display);
     }
     inputState->showInputMethodInformation(display);
 }
@@ -650,7 +633,7 @@ Instance::Instance(int argc, char **argv) {
     d->tempModeManager_ = std::make_unique<TempModeManager>(this);
     d->connections_.emplace_back(
         d->imManager_.connect<InputMethodManager::CurrentGroupAboutToChange>(
-            [this, d](const std::string &lastGroup) {
+            [this, d](const std::string &) {
                 d->icManager_.foreachFocused([this](InputContext *ic) {
                     assert(ic->hasFocus());
                     InputContextSwitchInputMethodEvent event(
@@ -659,12 +642,11 @@ Instance::Instance(int argc, char **argv) {
                     deactivateInputMethod(event);
                     return true;
                 });
-                d->lastGroup_ = lastGroup;
                 postEvent(InputMethodGroupAboutToChangeEvent());
             }));
     d->connections_.emplace_back(
         d->imManager_.connect<InputMethodManager::CurrentGroupChanged>(
-            [this, d](const std::string &newGroup) {
+            [this, d](const std::string &) {
                 d->icManager_.foreachFocused([this](InputContext *ic) {
                     assert(ic->hasFocus());
                     InputContextSwitchInputMethodEvent event(
@@ -673,17 +655,6 @@ Instance::Instance(int argc, char **argv) {
                     return true;
                 });
                 postEvent(InputMethodGroupChangedEvent());
-                if (!d->lastGroup_.empty() && !newGroup.empty() &&
-                    d->lastGroup_ != newGroup && d->notifications_ &&
-                    d->imManager_.groupCount() > 1) {
-                    d->notifications_->call<INotifications::showTip>(
-                        "enumerate-group", _("Input Method"), "input-keyboard",
-                        _("Switch group"),
-                        _("Switched group to {0}",
-                          d->imManager_.currentGroup().name()),
-                        3000);
-                }
-                d->lastGroup_ = newGroup;
             }));
 
     d->eventWatchers_.emplace_back(d->watchEvent(
@@ -697,7 +668,7 @@ Instance::Instance(int argc, char **argv) {
 
             if (!shouldSwitchIM(
                     capChanged.oldFlags(), capChanged.newFlags(),
-                    d->globalConfig_.allowInputMethodForPassword())) {
+                    false)) {
                 return;
             }
 
@@ -717,7 +688,7 @@ Instance::Instance(int argc, char **argv) {
 
             if (!shouldSwitchIM(
                     capChanged.oldFlags(), capChanged.newFlags(),
-                    d->globalConfig_.allowInputMethodForPassword())) {
+                    false)) {
                 return;
             }
 
@@ -730,8 +701,6 @@ Instance::Instance(int argc, char **argv) {
     d->eventWatchers_.emplace_back(d->watchEvent(
         EventType::InputContextKeyEvent, EventWatcherPhase::ReservedFirst,
         [d](Event &event) {
-            // Update auto save.
-            d->idleStartTimestamp_ = now(CLOCK_MONOTONIC);
             auto &keyEvent = static_cast<KeyEvent &>(event);
             auto *ic = keyEvent.inputContext();
             auto *inputState = ic->propertyFor(&d->inputStateFactory_);
@@ -978,57 +947,12 @@ Instance::Instance(int argc, char **argv) {
         EventType::InputContextFocusIn, EventWatcherPhase::ReservedFirst,
         [this, d](Event &event) {
             auto &icEvent = static_cast<InputContextEvent &>(event);
-            auto isSameProgram = [&icEvent, d]() {
-                // Check if they are same IC, or they are same program.
-                return (icEvent.inputContext() == d->lastUnFocusedIc_.get()) ||
-                       (!icEvent.inputContext()->program().empty() &&
-                        (icEvent.inputContext()->program() ==
-                         d->lastUnFocusedProgram_));
-            };
-
-            if (d->globalConfig_.resetStateWhenFocusIn() ==
-                    PropertyPropagatePolicy::All ||
-                (d->globalConfig_.resetStateWhenFocusIn() ==
-                     PropertyPropagatePolicy::Program &&
-                 !isSameProgram())) {
-                if (d->globalConfig_.activeByDefault()) {
-                    activate(icEvent.inputContext());
-                } else {
-                    deactivate(icEvent.inputContext());
-                }
-            }
-
             activateInputMethod(icEvent);
 
             auto *inputContext = icEvent.inputContext();
             if (!inputContext->clientControlVirtualkeyboardShow()) {
                 inputContext->showVirtualKeyboard();
             }
-
-            if (!d->globalConfig_.showInputMethodInformationWhenFocusIn()) {
-                return;
-            }
-            // Give some time because the cursor location may need some time
-            // to be updated. Do not check the Disable capability here:
-            // clients may update the capability for the newly focused
-            // widget shortly after the focus in, so check it when the
-            // timer fires instead. This avoids showing the information
-            // of the fallback keyboard layout for input contexts that
-            // are about to be disabled, and keeps showing it for input
-            // contexts that are about to be enabled.
-            d->focusInImInfoTimer_ = d->eventLoop_.addTimeEvent(
-                CLOCK_MONOTONIC, now(CLOCK_MONOTONIC) + 30000, 0,
-                [d, icRef = icEvent.inputContext()->watch()](EventSourceTime *,
-                                                             uint64_t) {
-                    // Check if ic is still valid, has focus and is not
-                    // disabled.
-                    if (auto *ic = icRef.get();
-                        ic && ic->hasFocus() &&
-                        !ic->capabilityFlags().test(CapabilityFlag::Disable)) {
-                        d->showInputMethodInformation(ic);
-                    }
-                    return true;
-                });
         }));
     d->eventWatchers_.emplace_back(d->watchEvent(
         EventType::InputContextFocusOut, EventWatcherPhase::ReservedFirst,
@@ -1160,34 +1084,6 @@ Instance::Instance(int argc, char **argv) {
         return true;
     });
     d->uiUpdateEvent_->setEnabled(false);
-    d->periodicalSave_ = d->eventLoop_.addTimeEvent(
-        CLOCK_MONOTONIC, now(CLOCK_MONOTONIC) + 1000000, AutoSaveIdleTime,
-        [this, d](EventSourceTime *time, uint64_t) {
-            if (exiting()) {
-                return true;
-            }
-
-            // Check if the idle time is long enough.
-            auto currentTime = now(CLOCK_MONOTONIC);
-            if (currentTime <= d->idleStartTimestamp_ ||
-                currentTime - d->idleStartTimestamp_ < AutoSaveIdleTime) {
-                // IF not idle, shorten the next checking period.
-                time->setNextInterval(2 * AutoSaveIdleTime);
-                time->setOneShot();
-                return true;
-            }
-
-            FCITX_INFO() << "Running autosave...";
-            save();
-            FCITX_INFO() << "End autosave";
-            if (d->globalConfig_.autoSavePeriod() > 0) {
-                time->setNextInterval(d->globalConfig_.autoSavePeriod() *
-                                      AutoSaveMinInUsecs);
-                time->setOneShot();
-            }
-            return true;
-        });
-    d->periodicalSave_->setEnabled(false);
 }
 
 Instance::~Instance() {
@@ -1195,7 +1091,6 @@ Instance::~Instance() {
     d->tempModeManager_.reset();
     d->icManager_.finalize();
     d->addonManager_.unload();
-    d->notifications_ = nullptr;
     d->icManager_.setInstance(nullptr);
 }
 
@@ -1401,7 +1296,6 @@ void Instance::initialize() {
         emit<Instance::Exit>();
         return false;
     });
-    d->notifications_ = d->addonManager_.addon("notifications", true);
 }
 
 int Instance::exec() {
@@ -1650,7 +1544,7 @@ std::string Instance::inputMethod(InputContext *ic) {
     const auto &group = d->imManager_.currentGroup();
     if (ic->capabilityFlags().test(CapabilityFlag::Disable) ||
         (ic->capabilityFlags().test(CapabilityFlag::Password) &&
-         !d->globalConfig_.allowInputMethodForPassword())) {
+         !false)) {
         auto defaultLayoutIM =
             stringutils::concat("keyboard-", group.defaultLayout());
         const auto *entry = d->imManager_.entry(defaultLayoutIM);
@@ -1870,7 +1764,6 @@ void Instance::resetCompose(InputContext *inputContext) {
 void Instance::save() {
     FCITX_D();
     // Refresh timestamp for next auto save.
-    d->idleStartTimestamp_ = now(CLOCK_MONOTONIC);
     d->imManager_.save();
     d->addonManager_.saveAll();
 }
@@ -1976,13 +1869,6 @@ void Instance::reloadConfig() {
         postEvent(GlobalConfigReloadedEvent());
     }
 
-    if (d->globalConfig_.autoSavePeriod() <= 0) {
-        d->periodicalSave_->setEnabled(false);
-    } else {
-        d->periodicalSave_->setNextInterval(AutoSaveMinInUsecs *
-                                            d->globalConfig_.autoSavePeriod());
-        d->periodicalSave_->setOneShot();
-    }
 }
 
 void Instance::resetInputMethodList() {
@@ -2197,7 +2083,6 @@ Text Instance::outputFilter(InputContext *inputContext, const Text &orig) {
     emit<Instance::OutputFilter>(inputContext, result);
     if ((&orig == &inputContext->inputPanel().clientPreedit() ||
          &orig == &inputContext->inputPanel().preedit()) &&
-        !globalConfig().showPreeditForPassword() &&
         inputContext->capabilityFlags().test(CapabilityFlag::Password)) {
         Text newText;
         for (int i = 0, e = result.size(); i < e; i++) {

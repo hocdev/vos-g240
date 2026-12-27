@@ -4,7 +4,8 @@ if (ENABLE_DBUS)
     add_subdirectory(dbus)
 endif()
 
-add_subdirectory(notifications)
+# Desktop notifications for input-method switches are not used on VOS;
+# the classic UI shows the E/V state in the tray instead.
 add_subdirectory(notificationitem)
 
 if (WAYLAND_FOUND)

@@ -12,6 +12,6 @@ endif()
 
 if (ENABLE_DBUS)
     add_subdirectory(dbusfrontend)
-    add_subdirectory(fcitx4frontend)
-    add_subdirectory(ibusfrontend)
+    # The fcitx4 and IBus compatibility frontends are not used on VOS;
+    # GTK/Qt input modules talk to the DBus frontend and X apps use XIM.
 endif()

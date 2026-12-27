@@ -129,12 +129,8 @@ public:
 
     bool preferTextIcon(const std::string &label,
                         const std::string &icon) const {
-        auto *classicui = parent_->classicui();
-        return classicui && !label.empty() &&
-               ((icon == "input-keyboard" &&
-                 classicui->call<IClassicUI::showLayoutNameInIcon>() &&
-                 hasTwoKeyboardInCurrentGroup(parent_->instance())) ||
-                classicui->call<IClassicUI::preferTextIcon>());
+        return !label.empty() && icon == "input-keyboard" &&
+               hasTwoKeyboardInCurrentGroup(parent_->instance());
     }
 
     void notifyNewIcon() {
