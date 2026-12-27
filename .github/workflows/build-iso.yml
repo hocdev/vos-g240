@@ -121,7 +121,7 @@ jobs:
                 libfmt-dev libdbus-1-dev libevdev-dev libwayland-bin \
                 uthash-dev nlohmann-json3-dev libgtk2.0-dev librsvg2-dev libexpat1-dev \
                 libxcb-xtest0-dev libxcb-util-dev libxcb-keysyms1-dev libxcb-xfixes0-dev \
-                libxcb-icccm4-dev libxcb-xinerama0-dev libxcb-ewmh-dev libxcb-image0-dev
+                libxcb-icccm4-dev libxcb-xinerama0-dev libxcb-ewmh-dev libxcb-image0-dev libxcb-xinput-dev
 
               bash src/build.sh --list | tee /tmp/vos-packages
               bash src/build.sh custom-debs
