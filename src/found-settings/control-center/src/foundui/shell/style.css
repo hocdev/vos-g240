@@ -6,32 +6,51 @@
   color: alpha(@theme_unfocused_fg_color, 0.4);
 }
 
-window.background:not(.popup) {
+window.background:not(.popup):not(.csd) {
   background-color: #ffffff;
   color: #152638;
   border-radius: 10px;
 }
 
-window.csd,
-window.csd decoration,
-window.solid-csd,
-window.solid-csd decoration,
-window.dialog,
-window.dialog decoration {
+window.background.csd,
+dialog.background.csd {
+  background-color: transparent;
+  color: #152638;
   border-radius: 10px;
 }
 
-window.csd decoration,
-window.dialog decoration {
+window.csd > box,
+window.csd > stack,
+window.csd > deck,
+window.csd > leaflet,
+dialog.csd > box {
+  background-color: #ffffff;
+  border-radius: 0 0 10px 10px;
+}
+
+decoration {
+  background-color: #ffffff;
+  border-radius: 10px;
   border: 1px solid #cbddeb;
   box-shadow: 0 4px 14px rgba(21, 38, 56, 0.22);
 }
 
-window.csd headerbar,
-window.csd .titlebar,
-window.dialog headerbar,
-window.dialog .titlebar {
+.maximized decoration,
+.tiled decoration,
+.fullscreen decoration {
+  border-radius: 0;
+  border: none;
+}
+
+headerbar.titlebar,
+.titlebar:not(headerbar) {
   border-radius: 10px 10px 0 0;
+}
+
+.maximized headerbar.titlebar,
+.tiled headerbar.titlebar,
+.fullscreen headerbar.titlebar {
+  border-radius: 0;
 }
 
 headerbar,
@@ -77,7 +96,7 @@ list > row:hover:not(:selected) {
 }
 
 combobox button.combo,
-button:not(.flat):not(.titlebutton):not(.suggested-action):not(.destructive-action):not(.circular) {
+button:not(.flat):not(.titlebutton):not(.suggested-action):not(.destructive-action):not(.circular):not(.up):not(.down) {
   background-color: #f4f9fe;
   background-image: none;
   color: #152638;
@@ -87,13 +106,13 @@ button:not(.flat):not(.titlebutton):not(.suggested-action):not(.destructive-acti
 }
 
 combobox button.combo:hover,
-button:not(.flat):not(.titlebutton):not(.suggested-action):not(.destructive-action):not(.circular):hover {
+button:not(.flat):not(.titlebutton):not(.suggested-action):not(.destructive-action):not(.circular):not(.up):not(.down):hover {
   background-color: #deeffc;
   border-color: #8ca9c1;
 }
 
 combobox button.combo:disabled,
-button:not(.flat):not(.titlebutton):not(.suggested-action):not(.destructive-action):not(.circular):disabled {
+button:not(.flat):not(.titlebutton):not(.suggested-action):not(.destructive-action):not(.circular):not(.up):not(.down):disabled {
   background-color: #f7fafd;
   color: #7c93a8;
   border-color: #dce8f2;
@@ -149,6 +168,7 @@ window.popup {
 }
 
 window.popup decoration {
+  background-color: transparent;
   border-radius: 8px;
   border: none;
   box-shadow: 0 4px 12px rgba(21, 38, 56, 0.28);
