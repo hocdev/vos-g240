@@ -517,6 +517,16 @@ jobs:
               > /etc/udev/rules.d/90-alsa-restore.rules
             udevadm verify /etc/udev/rules.d/90-alsa-restore.rules
           fi
+          # Prevent Plymouth from replaying the boot splash twice across initramfs -> systemd / KMS handoff.
+          mkdir -p /etc/systemd/system/plymouth-start.service.d /etc/plymouth
+          printf '[Unit]\nConditionPathExists=!/run/plymouth/pid\n' \
+            > /etc/systemd/system/plymouth-start.service.d/10-no-double-splash.conf
+          for mod in vmwgfx vboxvideo virtio_gpu; do
+            grep -qxF "$mod" /etc/initramfs-tools/modules 2>/dev/null || echo "$mod" >> /etc/initramfs-tools/modules
+          done
+          if ! grep -q '^ShowDelay=' /etc/plymouth/plymouthd.conf 2>/dev/null; then
+            printf '[Daemon]\nTheme=voslogo\nShowDelay=0\n' > /etc/plymouth/plymouthd.conf
+          fi
           update-initramfs -u -k "$version"
           contents=$(lsinitramfs "/boot/initrd.img-$version")
           for asset in voslogo.plymouth voslogo.script voslogo/VOS.png; do

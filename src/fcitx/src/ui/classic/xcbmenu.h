@@ -9,6 +9,7 @@
 
 #include <cstddef>
 #include <memory>
+#include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -37,7 +38,7 @@ struct MenuItem {
     MenuItem(PangoContext *context) : layout_(pango_layout_new(context)) {
         self_.reset(YGNodeNew());
         leading_.reset(YGNodeNew());
-        checkBox_.reset(YGNodeNew());
+        icon_.reset(YGNodeNew());
         text_.reset(YGNodeNew());
         subMenu_.reset(YGNodeNew());
     }
@@ -47,11 +48,12 @@ struct MenuItem {
     bool isSeparator_ = false;
     bool isChecked_ = false;
     GObjectUniquePtr<PangoLayout> layout_;
+    std::string iconName_;
     Rect region_;
     int textWidth_ = 0, textHeight_ = 0;
     UniqueCPtr<YGNode, YGNodeFree> self_;
     UniqueCPtr<YGNode, YGNodeFree> leading_;
-    UniqueCPtr<YGNode, YGNodeFree> checkBox_;
+    UniqueCPtr<YGNode, YGNodeFree> icon_;
     UniqueCPtr<YGNode, YGNodeFree> text_;
     UniqueCPtr<YGNode, YGNodeFree> subMenu_;
 };

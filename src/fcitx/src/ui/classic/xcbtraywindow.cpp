@@ -47,16 +47,15 @@ namespace fcitx::classicui {
 #define ATOM_VISUAL 4
 
 XCBTrayWindow::XCBTrayWindow(XCBUI *ui) : XCBWindow(ui, 48, 48) {
-    for (auto &separator : separatorActions_) {
-        separator.setSeparator(true);
-    }
     groupAction_.setShortText(_("Group"));
     groupAction_.setMenu(&groupMenu_);
     configureAction_.setShortText(_("Input Method Settings"));
+    configureAction_.setIcon("vos-menu-settings");
     restartAction_.setShortText(_("Restart"));
+    restartAction_.setIcon("vos-menu-restart");
     exitAction_.setShortText(_("Exit"));
+    exitAction_.setIcon("vos-menu-exit");
     menu_.addAction(&groupAction_);
-    menu_.addAction(&separatorActions_[0]);
     menu_.addAction(&configureAction_);
     menu_.addAction(&restartAction_);
     menu_.addAction(&exitAction_);
@@ -454,25 +453,22 @@ void XCBTrayWindow::suspend() {
 void XCBTrayWindow::updateMenu() {
     updateGroupMenu();
 
-    auto &imManager = ui_->parent()->instance()->inputMethodManager();
-    if (imManager.groupCount() > 1) {
-        menu_.insertAction(&separatorActions_[0], &groupAction_);
-    } else {
-        menu_.removeAction(&groupAction_);
-    }
-    updateInputMethodMenu();
-    bool start = false;
+    // Rebuild the dynamic part of the menu without any separator lines:
+    // group (if any), input methods, status actions such as "Kiểu gõ",
+    // then configure/restart/exit.
     for (auto *action : menu_.actions()) {
-        if (action == &separatorActions_[0]) {
-            start = true;
-        } else if (action == &configureAction_) {
-            break;
-        } else if (start) {
+        if (action != &configureAction_ && action != &restartAction_ &&
+            action != &exitAction_) {
             menu_.removeAction(action);
         }
     }
 
-    bool hasAction = false;
+    auto &imManager = ui_->parent()->instance()->inputMethodManager();
+    if (imManager.groupCount() > 1) {
+        menu_.insertAction(&configureAction_, &groupAction_);
+    }
+    updateInputMethodMenu();
+
     if (auto *ic = ui_->parent()->instance()->mostRecentInputContext()) {
         auto &statusArea = ic->statusArea();
         for (auto *action : statusArea.allActions()) {
@@ -481,11 +477,7 @@ void XCBTrayWindow::updateMenu() {
                 continue;
             }
             menu_.insertAction(&configureAction_, action);
-            hasAction = true;
         }
-    }
-    if (hasAction) {
-        menu_.insertAction(&configureAction_, &separatorActions_[1]);
     }
 }
 
@@ -540,7 +532,7 @@ void XCBTrayWindow::updateInputMethodMenu() {
 
         auto &uiManager = ui_->parent()->instance()->userInterfaceManager();
         uiManager.registerAction(&inputMethodAction);
-        menu_.insertAction(&separatorActions_[0], &inputMethodAction);
+        menu_.insertAction(&configureAction_, &inputMethodAction);
     }
 }
 } // namespace fcitx::classicui

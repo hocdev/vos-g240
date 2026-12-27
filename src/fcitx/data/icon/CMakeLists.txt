@@ -1,5 +1,9 @@
 set(icon_dir "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps")
 install(FILES scalable/apps/vos-input-vi.svg scalable/apps/vos-input-us.svg
+              scalable/apps/vos-menu-keyboard.svg
+              scalable/apps/vos-menu-settings.svg
+              scalable/apps/vos-menu-restart.svg
+              scalable/apps/vos-menu-exit.svg
         DESTINATION "${icon_dir}")
 
 # Point both stock icon names used by launchers and dialogs to the red V.

@@ -48,6 +48,14 @@
 
 namespace fcitx::classicui {
 
+namespace {
+// Size of the action icon shown before a menu item's text, e.g. the
+// E/V input-method icons that are also used in the tray, and the gap
+// between that icon and the text.
+constexpr int kMenuIconSize = 14;
+constexpr int kMenuIconGap = 10;
+} // namespace
+
 XCBMenu::XCBMenu(XCBUI *ui, MenuPool *pool, Menu *menu)
     : XCBWindow(ui), pool_(pool), menu_(menu),
       atomBlur_(ui_->parent()->xcb()->call<IXCBModule::atom>(
@@ -488,14 +496,16 @@ void XCBMenu::update() {
     const auto &textMargin = *theme.menu->textMargin;
     int i = 0;
     const auto &separator = theme.loadBackground(*theme.menu->separator);
-    const auto &checkBox = theme.loadBackground(*theme.menu->checkBox);
     const auto &subMenu = theme.loadBackground(*theme.menu->subMenu);
     const auto &highlightMargin = *theme.menu->highlight->margin;
     size_t maxItemWidth = 0;
     size_t maxItemHeight = 0;
 
-    bool hasCheckable = std::ranges::any_of(actions, [](const Action *action) {
-        return action->isCheckable() && !action->isSeparator();
+    // Reserve an icon column for every item when at least one item has
+    // an icon, so the texts stay aligned. Input-method items carry the
+    // same icon as the tray (vos-input-us / vos-input-vi).
+    bool hasIcon = std::ranges::any_of(actions, [ic](const Action *action) {
+        return !action->isSeparator() && !action->icon(ic).empty();
     });
     for (auto *action : actions) {
         auto &item = items_[i];
@@ -504,9 +514,11 @@ void XCBMenu::update() {
         i++;
         item.hasSubMenu_ = action->menu() != nullptr;
         item.isSeparator_ = action->isSeparator();
+        item.iconName_.clear();
         if (action->isSeparator()) {
             continue;
         }
+        item.iconName_ = action->icon(ic);
 
         // Calculate size for real items.
         auto text = action->shortText(ic);
@@ -518,9 +530,9 @@ void XCBMenu::update() {
 
         size_t itemWidth = 0;
         size_t itemHeight = 0;
-        if (hasCheckable) {
-            itemWidth += checkBox.width();
-            updateIfLarger(itemHeight, checkBox.height());
+        if (hasIcon) {
+            itemWidth += kMenuIconSize + kMenuIconGap;
+            updateIfLarger(itemHeight, kMenuIconSize);
         }
         item.isChecked_ = action->isChecked(ic);
         itemWidth += item.textWidth_;
@@ -553,7 +565,7 @@ void XCBMenu::update() {
         YGNodeRemoveAllChildren(item.leading_.get());
         YGNodeReset(item.self_.get());
         YGNodeReset(item.leading_.get());
-        YGNodeReset(item.checkBox_.get());
+        YGNodeReset(item.icon_.get());
         YGNodeReset(item.text_.get());
         YGNodeReset(item.subMenu_.get());
 
@@ -579,16 +591,20 @@ void XCBMenu::update() {
 
         YGNodeStyleSetFlexDirection(item.leading_.get(), YGFlexDirectionRow);
         YGNodeStyleSetAlignItems(item.leading_.get(), YGAlignCenter);
-        if (hasCheckable) {
-            YGNodeStyleSetWidth(item.checkBox_.get(), checkBox.width());
-            YGNodeStyleSetHeight(item.checkBox_.get(), checkBox.height());
-            YGNodeInsertChild(item.leading_.get(), item.checkBox_.get(), 0);
+        uint32_t leadingIndex = 0;
+        if (hasIcon) {
+            YGNodeStyleSetWidth(item.icon_.get(), kMenuIconSize);
+            YGNodeStyleSetHeight(item.icon_.get(), kMenuIconSize);
+            YGNodeStyleSetMargin(item.icon_.get(), YGEdgeRight, kMenuIconGap);
+            YGNodeInsertChild(item.leading_.get(), item.icon_.get(),
+                              leadingIndex++);
         }
         YGNodeStyleSetWidth(item.text_.get(), item.textWidth_);
         YGNodeStyleSetHeight(item.text_.get(), item.textHeight_);
         YGNodeStyleSetWidth(item.subMenu_.get(), subMenu.width());
         YGNodeStyleSetHeight(item.subMenu_.get(), subMenu.height());
-        YGNodeInsertChild(item.leading_.get(), item.text_.get(), hasCheckable);
+        YGNodeInsertChild(item.leading_.get(), item.text_.get(),
+                          leadingIndex);
         YGNodeInsertChild(item.self_.get(), item.leading_.get(), 0);
         YGNodeInsertChild(item.self_.get(), item.subMenu_.get(), 1);
         YGNodeInsertChild(rootNode_.get(), item.self_.get(), index);
@@ -644,19 +660,25 @@ void XCBMenu::update() {
                          *highlightMargin.marginRight,
                      itemHeight + *highlightMargin.marginTop +
                          *highlightMargin.marginBottom);
-        if (item.isHighlight_) {
+        // The checked item (e.g. the current input method) is shown
+        // with the blue highlight background, not a dot/check mark.
+        if (item.isHighlight_ || item.isChecked_) {
             theme.paint(c, *theme.menu->highlight, item.region_.left(),
                         item.region_.top(), item.region_.width(),
                         item.region_.height(),
                         /*alpha=*/1.0);
         }
 
-        if (item.isChecked_) {
-            theme.paint(c, *theme.menu->checkBox,
-                        absolute<YGNodeLayoutGetLeft>(item.checkBox_.get()),
-                        absolute<YGNodeLayoutGetTop>(item.checkBox_.get()), -1,
-                        -1,
-                        /*alpha=*/1.0);
+        if (!item.iconName_.empty()) {
+            // Same icon lookup as the tray, so the menu shows the very
+            // same E/V icon. The empty label keeps the icon itself
+            // instead of a generated text icon.
+            const auto &image = theme.loadImage(item.iconName_, "",
+                                                kMenuIconSize, ui_->parent());
+            image.paintRegion(c, ThemeImage::TilePosition::Center,
+                              absolute<YGNodeLayoutGetLeft>(item.icon_.get()),
+                              absolute<YGNodeLayoutGetTop>(item.icon_.get()),
+                              kMenuIconSize, kMenuIconSize);
         }
 
         if (item.hasSubMenu_) {
@@ -668,7 +690,7 @@ void XCBMenu::update() {
         }
 
         cairo_save(c);
-        if (item.isHighlight_) {
+        if (item.isHighlight_ || item.isChecked_) {
             cairoSetSourceColor(c, theme.menuSelectedItemText());
         } else {
             cairoSetSourceColor(c, theme.menuText());

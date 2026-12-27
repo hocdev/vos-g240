@@ -459,6 +459,7 @@ VietnameseAddon::VietnameseAddon(Instance *instance)
         modeMenu_.addAction(&action);
     }
     modeMenuAction_.setShortText(_("Kiểu gõ"));
+    modeMenuAction_.setIcon("vos-menu-keyboard");
     modeMenuAction_.setMenu(&modeMenu_);
     instance_->userInterfaceManager().registerAction(&modeMenuAction_);
     reloadConfig();
