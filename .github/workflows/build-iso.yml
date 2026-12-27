@@ -407,6 +407,9 @@ jobs:
               fi
             done
 
+            # Cấu hình biến môi trường bộ gõ mặc định cho Clutter/X11 (tránh cảnh báo fallback fcitx khi chưa cài bộ gõ)
+            grep -q '^CLUTTER_IM_MODULE=' /etc/environment 2>/dev/null || echo 'CLUTTER_IM_MODULE=xim' >> /etc/environment
+
             # Hỗ trợ chế độ OnlyInstall từ menu boot (tham số kernel only-installer)
             printf '#!/bin/sh\ngrep -qw only-installer /proc/cmdline || exit 0\nexec /usr/bin/vos-launch-installer\n' > /usr/local/bin/only-installer-launch
             chmod +x /usr/local/bin/only-installer-launch

@@ -96,6 +96,8 @@ struct CdosSettingsXSettingsManagerPrivate
         GObject           *gnome;
         GDBusConnection   *bus;
         guint              monitors_subscription;
+        guint              display_config_watch_id;
+        gboolean           display_config_ready;
         gboolean           terminated;
 
         guint              notify_idle_id;
@@ -275,6 +277,9 @@ get_window_scale (CdosSettingsXSettingsManager *manager)
         GDBusConnection *bus = manager->priv->bus;
 
         if (is_found_desktop_env ()) {
+                if (!manager->priv->display_config_ready)
+                        return 1;
+
                 g_autoptr(GError) error = NULL;
                 g_autoptr(GVariant) result = g_dbus_connection_call_sync (
                         bus, "org.gnome.Mutter.DisplayConfig", "/org/gnome/Mutter/DisplayConfig",
@@ -529,6 +534,28 @@ monitors_changed (GDBusConnection *bus, const gchar *sender, const gchar *path,
                   gpointer data)
 {
         xft_callback (NULL, NULL, data);
+}
+
+static void
+on_display_config_appeared (GDBusConnection *connection,
+                            const gchar     *name,
+                            const gchar     *name_owner,
+                            gpointer         data)
+{
+        CdosSettingsXSettingsManager *manager = data;
+
+        manager->priv->display_config_ready = TRUE;
+        xft_callback (NULL, NULL, manager);
+}
+
+static void
+on_display_config_vanished (GDBusConnection *connection,
+                            const gchar     *name,
+                            gpointer         data)
+{
+        CdosSettingsXSettingsManager *manager = data;
+
+        manager->priv->display_config_ready = FALSE;
 }
 
 static void
@@ -831,6 +858,11 @@ cdos_xsettings_manager_start (CdosSettingsXSettingsManager *manager,
                           G_CALLBACK (gtk_modules_callback), manager);
         gtk_modules_callback (manager->priv->gtk, NULL, manager);
 
+        manager->priv->display_config_watch_id = g_bus_watch_name_on_connection (
+                manager->priv->bus, "org.gnome.Mutter.DisplayConfig",
+                G_BUS_NAME_WATCHER_FLAGS_NONE,
+                on_display_config_appeared, on_display_config_vanished,
+                manager, NULL);
         manager->priv->monitors_subscription = g_dbus_connection_signal_subscribe (
                 manager->priv->bus, "org.gnome.Mutter.DisplayConfig",
                 "org.gnome.Mutter.DisplayConfig", "MonitorsChanged", "/org/gnome/Mutter/DisplayConfig",
@@ -859,6 +891,11 @@ cdos_xsettings_manager_stop (CdosSettingsXSettingsManager *manager)
 
         g_debug ("Stopping xsettings manager");
         g_clear_handle_id (&p->notify_idle_id, g_source_remove);
+        if (p->display_config_watch_id != 0) {
+                g_bus_unwatch_name (p->display_config_watch_id);
+                p->display_config_watch_id = 0;
+        }
+        p->display_config_ready = FALSE;
         if (p->monitors_subscription != 0) {
                 g_dbus_connection_signal_unsubscribe (p->bus, p->monitors_subscription);
                 p->monitors_subscription = 0;
