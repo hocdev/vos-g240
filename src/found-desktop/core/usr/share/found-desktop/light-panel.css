@@ -205,9 +205,42 @@
     background-color: #007aff !important;
 }
 
+.popup-menu .calendar {
+    padding: 8px 17px 12px;
+}
+
+.popup-menu .calendar-top {
+    padding: 8px 4px;
+}
+
+.popup-menu .calendar-month-label {
+    font-size: 15px;
+}
+
+.popup-menu .calendar-day-base {
+    width: 48px;
+    height: 46px;
+    font-size: 15px;
+}
+
+.popup-menu .calendar-week-number {
+    height: 32px;
+    margin-top: 3px;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.popup-menu .calendar-month-base,
+.popup-menu .calendar-year-base {
+    width: 56px;
+    height: 46px;
+    font-size: 15px;
+}
+
 .popup-menu .calendar-lunar {
     color: #476783 !important;
     font-size: 11px;
+    margin-top: 2px;
 }
 
 .popup-menu .calendar-today .calendar-lunar {
@@ -215,24 +248,29 @@
 }
 
 .calendar-festival-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 3px;
+    width: 4px;
+    height: 4px;
+    border-radius: 2px;
     background-color: #b34520;
 }
 
 .calendar-legend {
-    color: #435f77;
-    font-size: 11px;
-    padding: 5px 8px;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 0;
+    color: transparent;
 }
 
 .popup-menu .datemenu-date-label {
-    padding-top: 8px;
+    font-size: 26px;
+    padding-top: 7px;
+    padding-left: 20px;
 }
 
 .popup-menu .calendar-time-current-date {
-    padding: 5px 30px 8px;
+    font-size: 13px;
+    padding: 3px 20px 7px;
 }
 
 .popup-menu .calendar-h-separator {

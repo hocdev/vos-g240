@@ -856,9 +856,6 @@ update_day_view (AppletCalendar *calendar, gboolean isForceLoad, GTimeSpan chang
     swipebox = priv->swipe_box[priv->view_type];
 
     _add_actor (priv->main_box, priv->swipe_box[priv->view_type]);
-    StWidget *legend = st_label_new (_("Top: Gregorian   Bottom: Lunar   • Holiday"));
-    st_widget_set_style_class_name (legend, "calendar-legend");
-    _add_actor (priv->main_box, legend);
     StWidget *details_box = st_box_layout_new ();
     StLabel *details_label = ST_LABEL (st_label_new (""));
     StWidget *details_close = st_button_new_with_label (_("Close"));
@@ -1027,7 +1024,7 @@ update_month_view (AppletCalendar *calendar, gboolean isForceLoad, GTimeSpan cha
     priv->swipe_box[priv->view_type] = st_box_layout_new ();
     st_box_layout_set_vertical (ST_BOX_LAYOUT (priv->swipe_box[priv->view_type]), TRUE);
     swipebox = priv->swipe_box[priv->view_type];
-    st_widget_set_style (swipebox, "padding-top:33px;padding-bottom:33px;");
+    st_widget_set_style (swipebox, "padding-top:16px;padding-bottom:16px;");
     clutter_actor_insert_child_at_index (CLUTTER_ACTOR (priv->main_box), CLUTTER_ACTOR (priv->swipe_box[priv->view_type]), -1);
     clutter_actor_set_name (CLUTTER_ACTOR (swipebox), "calendar-table");
     GDateTime *selectedDate =
@@ -1086,7 +1083,7 @@ update_year_view (AppletCalendar *calendar, gboolean isForceLoad, GTimeSpan chan
     priv->swipe_box[priv->view_type] = st_box_layout_new ();
     st_box_layout_set_vertical (ST_BOX_LAYOUT (priv->swipe_box[priv->view_type]), TRUE);
     swipebox = priv->swipe_box[priv->view_type];
-    st_widget_set_style (swipebox, "padding-top:33px;padding-bottom:33px;");
+    st_widget_set_style (swipebox, "padding-top:16px;padding-bottom:16px;");
 
     clutter_actor_insert_child_at_index(CLUTTER_ACTOR (priv->main_box), CLUTTER_ACTOR (priv->swipe_box[priv->view_type]), -1);
     clutter_actor_set_name (CLUTTER_ACTOR (swipebox), "calendar-table");

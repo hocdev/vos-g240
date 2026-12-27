@@ -152,7 +152,7 @@ cdos_box_pointer_reposition (CdosBoxPointer *self, ClutterActorBox *box)
             if (monitor != NULL)
             {
                 res_x = MAX(res_x, monitor->x + 2);
-                res_x = MIN(res_x, monitor->x + monitor->width - (10 + nat_width));
+                res_x = MIN(res_x, monitor->x + monitor->width - (4 + nat_width));
             }
             cdos_box_pointer_set_arrow_origin (self, source_center_x - res_x);
             break;
