@@ -883,7 +883,43 @@ meta_frame_layout_draw_with_style (MetaFrameLayout         *layout,
                 pixbuf = gtk_icon_info_load_symbolic_for_context (info, style,
                                                                   NULL, NULL);
               else
-                pixbuf = gtk_icon_info_load_icon (info, NULL);
+                {
+                  pixbuf = gtk_icon_info_load_icon (info, NULL);
+                  if (pixbuf &&
+                      button_type == META_BUTTON_TYPE_CLOSE &&
+                      (button_states[button_type] == META_BUTTON_STATE_PRELIGHT ||
+                       button_states[button_type] == META_BUTTON_STATE_PRESSED) &&
+                      gdk_pixbuf_get_has_alpha (pixbuf) &&
+                      gdk_pixbuf_get_n_channels (pixbuf) >= 4)
+                    {
+                      GdkPixbuf *tinted = gdk_pixbuf_copy (pixbuf);
+                      GdkRGBA fg;
+                      int pw = gdk_pixbuf_get_width (tinted);
+                      int ph = gdk_pixbuf_get_height (tinted);
+                      int stride = gdk_pixbuf_get_rowstride (tinted);
+                      int nch = gdk_pixbuf_get_n_channels (tinted);
+                      guchar *px = gdk_pixbuf_get_pixels (tinted);
+                      gtk_style_context_get_color (style, gtk_style_context_get_state (style), &fg);
+                      guchar cr_r = (guchar) CLAMP ((int) (fg.red * 255.0 + 0.5), 0, 255);
+                      guchar cr_g = (guchar) CLAMP ((int) (fg.green * 255.0 + 0.5), 0, 255);
+                      guchar cr_b = (guchar) CLAMP ((int) (fg.blue * 255.0 + 0.5), 0, 255);
+                      for (int py = 0; py < ph; py++)
+                        {
+                          guchar *row = px + py * stride;
+                          for (int ix = 0; ix < pw; ix++)
+                            {
+                              if (row[ix * nch + 3] > 0)
+                                {
+                                  row[ix * nch + 0] = cr_r;
+                                  row[ix * nch + 1] = cr_g;
+                                  row[ix * nch + 2] = cr_b;
+                                }
+                            }
+                        }
+                      g_object_unref (pixbuf);
+                      pixbuf = tinted;
+                    }
+                }
 
               if (pixbuf)
                 surface = gdk_cairo_surface_create_from_pixbuf (pixbuf, scale,

@@ -8,6 +8,7 @@
 #include <unistd.h>
 #include <algorithm>
 #include <climits>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <tuple>
@@ -54,6 +55,9 @@ namespace {
 // between that icon and the text.
 constexpr int kMenuIconSize = 14;
 constexpr int kMenuIconGap = 10;
+// Extra vertical space between menu rows so adjacent highlight
+// backgrounds do not touch each other.
+constexpr int kMenuItemGap = 4;
 } // namespace
 
 XCBMenu::XCBMenu(XCBUI *ui, MenuPool *pool, Menu *menu)
@@ -557,7 +561,8 @@ void XCBMenu::update() {
                           *theme.menu->contentMargin->marginBottom);
     YGNodeStyleSetMinWidth(rootNode_.get(), 1);
     YGNodeStyleSetMinHeight(rootNode_.get(), 1);
-    YGNodeStyleSetGap(rootNode_.get(), YGGutterRow, *theme.menu->spacing);
+    YGNodeStyleSetGap(rootNode_.get(), YGGutterRow,
+                      *theme.menu->spacing + kMenuItemGap);
 
     for (size_t index = 0; index < items_.size(); index++) {
         auto &item = items_[index];
@@ -663,10 +668,25 @@ void XCBMenu::update() {
         // The checked item (e.g. the current input method) is shown
         // with the blue highlight background, not a dot/check mark.
         if (item.isHighlight_ || item.isChecked_) {
-            theme.paint(c, *theme.menu->highlight, item.region_.left(),
-                        item.region_.top(), item.region_.width(),
-                        item.region_.height(),
-                        /*alpha=*/1.0);
+            // Draw the highlight as a crisp vector rounded rectangle
+            // instead of stretching the theme's highlight.png, whose
+            // corners look blurry. Inset vertically a little so
+            // neighbouring highlights keep a visible gap.
+            const double x = item.region_.left();
+            const double y = item.region_.top() + 2;
+            const double w = item.region_.width();
+            const double h = item.region_.height() - 4;
+            const double r = 6;
+            cairo_save(c);
+            cairo_new_sub_path(c);
+            cairo_arc(c, x + w - r, y + r, r, -M_PI / 2, 0);
+            cairo_arc(c, x + w - r, y + h - r, r, 0, M_PI / 2);
+            cairo_arc(c, x + r, y + h - r, r, M_PI / 2, M_PI);
+            cairo_arc(c, x + r, y + r, r, M_PI, 3 * M_PI / 2);
+            cairo_close_path(c);
+            cairoSetSourceColor(c, theme.menuSelectedItemBackground());
+            cairo_fill(c);
+            cairo_restore(c);
         }
 
         if (!item.iconName_.empty()) {

@@ -99,7 +99,24 @@ void AddonDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option,
     }
 
     if (index.data(RowTypeRole).toInt() == CategoryType) {
-        paintCategoryHeader(painter, option, index);
+        // Custom category header: inset rounded bar matching the
+        // config window theme, instead of the square grey KDE header
+        // that covers the list's rounded corners.
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        QRect bar = option.rect.adjusted(3, 2, -3, -2);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(QColor(0xea, 0xf3, 0xfb));
+        painter->drawRoundedRect(bar, 5, 5);
+        painter->setPen(QColor(0x43, 0x5f, 0x77));
+        QFont font = titleFont(option.font);
+        painter->setFont(font);
+        painter->drawText(bar.adjusted(MARGIN * 2, 0, -MARGIN * 2, 0),
+                          Qt::AlignLeft | Qt::AlignVCenter,
+                          index.model()
+                              ->data(index, Qt::DisplayRole)
+                              .toString());
+        painter->restore();
         return;
     }
 
@@ -109,8 +126,18 @@ void AddonDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option,
 
     painter->save();
 
-    QApplication::style()->drawPrimitive(QStyle::PE_PanelItemViewItem, &option,
-                                         painter, 0);
+    // Inset rounded hover/selection background so it does not cover
+    // the list frame's rounded corners.
+    if (option.state & (QStyle::State_Selected | QStyle::State_MouseOver)) {
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(option.state & QStyle::State_Selected
+                              ? QColor(0x00, 0x7a, 0xff)
+                              : QColor(0xf4, 0xf9, 0xfe));
+        painter->drawRoundedRect(option.rect.adjusted(3, 1, -3, -1), 5, 5);
+        painter->restore();
+    }
 
     QRect contentsRect(
         dependantLayoutValue(MARGIN * 2 + option.rect.left() + xOffset,
@@ -291,6 +318,9 @@ AddonSelector::AddonSelector(QWidget *parent, DBusProvider *dbus)
                 Q_EMIT changed();
             });
 
+    // No alternating grey rows; they paint square full-width bands
+    // over the rounded list frame.
+    ui_->listView->setAlternatingRowColors(false);
     delegate_ = new AddonDelegate(ui_->listView, this);
     ui_->listView->setItemDelegate(delegate_);
     ui_->listView->viewport()->setAttribute(Qt::WA_Hover);

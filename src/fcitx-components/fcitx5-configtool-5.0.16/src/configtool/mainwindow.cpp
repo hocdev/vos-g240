@@ -282,6 +282,10 @@ MainWindow::MainWindow(QWidget *parent)
     configPageWrapper->setWidget(configContainer);
     impage_->setObjectName(QStringLiteral("vosTabPage"));
     addonPage_->setObjectName(QStringLiteral("vosTabPage"));
+    // Keep the Addons page content off the tab pane's edges.
+    if (auto *layout = addonPage_->layout()) {
+        layout->setContentsMargins(9, 9, 9, 9);
+    }
     pageWidget->addTab(impage_, _("Input Method"));
     pageWidget->addTab(configPageWrapper, _("Global Options"));
     pageWidget->addTab(addonPage_, _("Addons"));
