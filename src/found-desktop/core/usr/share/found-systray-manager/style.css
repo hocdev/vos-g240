@@ -1,20 +1,90 @@
 /*cdos-settings:TrayGroup*/
-.traygroup-box{
-    
+window.background:not(.popup),
+.traygroup-box,
+.traygroup-listbox {
+    background-color: #ffffff;
+    color: #152638;
 }
-.traygroup-listbox{
-    
+
+window.popup {
+    background-color: transparent;
 }
-.traygroup-listbox-item{
-	border:none;
-	padding:15px;
+
+window.popup decoration {
+    border-radius: 8px;
+    border: none;
+    box-shadow: 0 4px 12px rgba(21, 38, 56, 0.28);
 }
-.traygroup-listbox-item:not(:first-child){
-	border-top: 1px solid alpha(currentColor, 0.2);
+
+window.popup menu {
+    background-color: #ffffff;
+    color: #152638;
+    border: 1px solid #8ca9c1;
+    border-radius: 8px;
+    padding: 4px;
 }
-.traygroup-listbox-item:hover{
+
+window.popup menu menuitem {
+    color: #152638;
+    border-radius: 6px;
+    padding: 6px 12px;
 }
-.traygroup-listbox-item-select{
-	padding:5px;
-	border:none;
+
+window.popup menu menuitem:hover {
+    background-color: #deeffc;
+    color: #152638;
+}
+
+headerbar,
+.titlebar {
+    background-color: #ffffff;
+    background-image: none;
+    color: #152638;
+    border-bottom: 1px solid #cbddeb;
+    box-shadow: none;
+}
+
+.traygroup-listbox-item {
+    background-color: #ffffff;
+    color: #152638;
+    border: none;
+    margin: 0;
+    padding: 14px 18px;
+}
+
+.traygroup-listbox-item:not(:first-child) {
+    border-top: 1px solid #cbddeb;
+}
+
+.traygroup-listbox-item:hover {
+    background-color: #f4f9fe;
+}
+
+.traygroup-listbox-item-label {
+    color: #152638;
+}
+
+.traygroup-listbox-item-select {
+    padding: 5px;
+    border: none;
+}
+
+.traygroup-listbox-item-select button {
+    background-color: #f4f9fe;
+    background-image: none;
+    color: #152638;
+    border: 1px solid #cbddeb;
+    border-radius: 6px;
+    box-shadow: none;
+}
+
+.traygroup-listbox-item-select button:hover {
+    background-color: #deeffc;
+    border-color: #8ca9c1;
+}
+
+.traygroup-listbox-item-select button:disabled {
+    background-color: #f7fafd;
+    color: #7c93a8;
+    border-color: #dce8f2;
 }
