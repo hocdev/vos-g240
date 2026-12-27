@@ -382,6 +382,8 @@ jobs:
               gvfs-backends \
               gvfs-fuse \
               udisks2 \
+              upower \
+              gsettings-desktop-schemas \
               polkitd \
               pkexec \
               xdg-user-dirs \
