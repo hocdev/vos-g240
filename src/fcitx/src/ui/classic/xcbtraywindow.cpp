@@ -359,7 +359,7 @@ void XCBTrayWindow::paint(cairo_t *c) {
     auto &theme = ui_->parent()->theme();
     auto *instance = ui_->parent()->instance();
     auto *ic = ui_->parent()->instance()->lastFocusedInputContext();
-    std::string icon = "input-keyboard";
+    std::string icon = "vos-input-us";
     std::string label;
     const InputMethodEntry *entry = nullptr;
     if (ic) {

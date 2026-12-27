@@ -259,7 +259,8 @@ std::vector<InputMethodEntry> KeyboardEngine::listInputMethods() {
             result.push_back(std::move(
                 InputMethodEntry(uniqueName, name, language, "keyboard")
                     .setLabel(variantLabel)
-                    .setIcon("input-keyboard")
+                    .setIcon(layoutInfo.name == "us" ? "vos-input-us"
+                                                     : "input-keyboard")
                     .setConfigurable(true)));
         }
     }

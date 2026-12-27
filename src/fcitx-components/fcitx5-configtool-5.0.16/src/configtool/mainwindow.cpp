@@ -36,6 +36,143 @@ MainWindow::MainWindow(QWidget *parent)
 
     setupUi(this);
 
+    qApp->setStyleSheet(QString::fromUtf8(R"(
+        QMainWindow, QDialog, QScrollArea, QWidget#scrollAreaWidgetContents {
+            background-color: #ffffff;
+            color: #152638;
+        }
+        QWidget {
+            color: #152638;
+        }
+        QTabWidget::pane {
+            background-color: #ffffff;
+            border: 1px solid #cbddeb;
+            border-radius: 8px;
+            top: -1px;
+        }
+        QTabBar::tab {
+            background-color: #f4f9fe;
+            color: #435f77;
+            border: 1px solid #cbddeb;
+            border-bottom: none;
+            border-top-left-radius: 6px;
+            border-top-right-radius: 6px;
+            padding: 6px 14px;
+            margin-right: 3px;
+        }
+        QTabBar::tab:selected {
+            background-color: #ffffff;
+            color: #152638;
+            font-weight: 600;
+        }
+        QTabBar::tab:hover:!selected {
+            background-color: #deeffc;
+            color: #152638;
+        }
+        QGroupBox {
+            background-color: #ffffff;
+            border: 1px solid #cbddeb;
+            border-radius: 8px;
+            margin-top: 12px;
+            padding-top: 8px;
+        }
+        QGroupBox::title {
+            subcontrol-origin: margin;
+            left: 10px;
+            padding: 0 6px;
+            color: #152638;
+            font-weight: 600;
+        }
+        QPushButton {
+            background-color: #f4f9fe;
+            color: #152638;
+            border: 1px solid #cbddeb;
+            border-radius: 6px;
+            padding: 5px 12px;
+            min-height: 22px;
+        }
+        QPushButton:hover {
+            background-color: #deeffc;
+            border-color: #8ca9c1;
+        }
+        QPushButton:pressed {
+            background-color: #cfe6fa;
+            border-color: #8ca9c1;
+        }
+        QPushButton:disabled {
+            background-color: #f7fafd;
+            color: #8da2b5;
+            border-color: #dce8f2;
+        }
+        QComboBox, QLineEdit, QSpinBox {
+            background-color: #ffffff;
+            color: #152638;
+            border: 1px solid #cbddeb;
+            border-radius: 6px;
+            padding: 4px 8px;
+            min-height: 22px;
+        }
+        QComboBox:hover, QLineEdit:focus, QSpinBox:focus {
+            border-color: #8ca9c1;
+        }
+        QComboBox::drop-down {
+            border: none;
+            width: 22px;
+        }
+        QComboBox QAbstractItemView {
+            background-color: #ffffff;
+            color: #152638;
+            border: 1px solid #8ca9c1;
+            border-radius: 6px;
+            selection-background-color: #deeffc;
+            selection-color: #152638;
+            outline: 0;
+        }
+        QTreeView, QListView {
+            background-color: #ffffff;
+            color: #152638;
+            border: 1px solid #cbddeb;
+            border-radius: 6px;
+            outline: 0;
+        }
+        QTreeView::item, QListView::item {
+            padding: 3px 6px;
+        }
+        QTreeView::item:hover, QListView::item:hover {
+            background-color: #f4f9fe;
+        }
+        QTreeView::item:selected, QListView::item:selected {
+            background-color: #007aff;
+            color: #ffffff;
+        }
+        QFrame[frameShape="4"] {
+            color: #cbddeb;
+            background-color: #cbddeb;
+            max-height: 1px;
+            border: none;
+        }
+        QScrollArea {
+            border: none;
+            background-color: #ffffff;
+        }
+        QScrollBar:vertical {
+            background: transparent;
+            width: 8px;
+            margin: 2px;
+        }
+        QScrollBar::handle:vertical {
+            background: #cbddeb;
+            border-radius: 4px;
+            min-height: 24px;
+        }
+        QScrollBar::handle:vertical:hover {
+            background: #8ca9c1;
+        }
+        QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+            height: 0px;
+        }
+    )"));
+
     connect(impage_, &IMPage::changed, this, [this]() {
         qCDebug(KCM_FCITX5) << "IMPage changed";
         Q_EMIT changed(true);

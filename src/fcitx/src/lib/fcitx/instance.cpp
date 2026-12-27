@@ -1715,7 +1715,7 @@ std::string Instance::inputMethodIcon(InputContext *ic) {
             icon = entry->icon();
         }
     } else {
-        icon = "input-keyboard";
+        icon = "vos-input-us";
     }
     return icon;
 }
