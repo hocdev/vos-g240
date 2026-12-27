@@ -391,6 +391,13 @@ jobs:
               libglib2.0-bin \
               network-manager-gnome \
               x11-xserver-utils \
+              curl \
+              wget \
+              ca-certificates \
+              unzip \
+              zip \
+              7zip \
+              nano \
               cinnamon-l10n- \
               gnome-control-center- \
               gnome-control-center-data-
