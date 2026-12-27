@@ -480,6 +480,12 @@ VietnameseAddon::VietnameseAddon(Instance *instance)
         updateModeMenu(ic);
         return true;
     });
+    // Also register on the dummy input context so the tray menu can
+    // always show "Kiểu gõ", even before any real input context exists.
+    if (auto *dummy =
+            instance_->inputContextManager().dummyInputContext()) {
+        updateModeMenu(dummy);
+    }
 }
 
 void VietnameseAddon::updateModeMenu(InputContext *ic) {

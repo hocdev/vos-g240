@@ -209,7 +209,7 @@ jobs:
             "suite=trixie" \
             "arch=amd64" \
             "kernel=linux-image-amd64 firmware-linux-free firmware-linux-nonfree" \
-            "base=systemd-sysv live-boot live-config live-config-systemd xorg dbus-x11 network-manager lightdm alsa-utils pulseaudio pulseaudio-utils libcanberra-pulse sound-theme-freedesktop locales fonts-wqy-microhei fonts-noto-core sudo" \
+            "base=systemd-sysv live-boot live-config live-config-systemd xorg dbus-x11 network-manager lightdm alsa-utils pulseaudio pulseaudio-utils libcanberra-pulse sound-theme-freedesktop locales fonts-wqy-microhei fonts-noto-core sudo dialog" \
             "locales=en_US.UTF-8 vi_VN.UTF-8" \
             | sha256sum | cut -c1-12)"
 
@@ -295,7 +295,8 @@ jobs:
                 locales \
                 fonts-wqy-microhei \
                 fonts-noto-core \
-                sudo
+                sudo \
+                dialog
 
               # 3. Cấu hình ngôn ngữ Quốc tế (Tiếng Anh & Tiếng Việt)
               sed -i "s/^# *\(en_US.UTF-8\)/\1/" /etc/locale.gen
@@ -516,16 +517,6 @@ jobs:
             tac "$alsa_rules" | sed '0,/^LABEL="alsa_restore_go"$/s//LABEL="alsa_restore_std"/' | tac \
               > /etc/udev/rules.d/90-alsa-restore.rules
             udevadm verify /etc/udev/rules.d/90-alsa-restore.rules
-          fi
-          # Prevent Plymouth from replaying the boot splash twice across initramfs -> systemd / KMS handoff.
-          mkdir -p /etc/systemd/system/plymouth-start.service.d /etc/plymouth
-          printf '[Unit]\nConditionPathExists=!/run/plymouth/pid\n' \
-            > /etc/systemd/system/plymouth-start.service.d/10-no-double-splash.conf
-          for mod in vmwgfx vboxvideo virtio_gpu; do
-            grep -qxF "$mod" /etc/initramfs-tools/modules 2>/dev/null || echo "$mod" >> /etc/initramfs-tools/modules
-          done
-          if ! grep -q '^ShowDelay=' /etc/plymouth/plymouthd.conf 2>/dev/null; then
-            printf '[Daemon]\nTheme=voslogo\nShowDelay=0\n' > /etc/plymouth/plymouthd.conf
           fi
           update-initramfs -u -k "$version"
           contents=$(lsinitramfs "/boot/initrd.img-$version")

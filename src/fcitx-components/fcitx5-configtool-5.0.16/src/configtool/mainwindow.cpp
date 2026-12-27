@@ -48,6 +48,9 @@ MainWindow::MainWindow(QWidget *parent)
             background-color: #ffffff;
             border: 1px solid #cbddeb;
             border-radius: 8px;
+            /* Square top-left corner so the pane's left edge runs
+               straight into the first tab above it. */
+            border-top-left-radius: 0;
             top: -1px;
         }
         QTabBar::tab {

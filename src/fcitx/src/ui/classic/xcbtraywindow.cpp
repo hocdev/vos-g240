@@ -24,6 +24,7 @@
 #include "fcitx-utils/rect.h"
 #include "fcitx/action.h"
 #include "fcitx/inputcontext.h"
+#include "fcitx/inputcontextmanager.h"
 #include "fcitx/inputmethodentry.h"
 #include "fcitx/inputmethodmanager.h"
 #include "fcitx/statusarea.h"
@@ -469,14 +470,36 @@ void XCBTrayWindow::updateMenu() {
     }
     updateInputMethodMenu();
 
-    if (auto *ic = ui_->parent()->instance()->mostRecentInputContext()) {
-        auto &statusArea = ic->statusArea();
-        for (auto *action : statusArea.allActions()) {
+    // Status actions (such as "Kiểu gõ") live on an input context, but
+    // right after fcitx starts there may be no focused/recent input
+    // context yet. Fall back to any input context, then the dummy one,
+    // so those rows never disappear from the tray menu.
+    auto addStatusActions = [this](InputContext *ic) {
+        bool added = false;
+        if (!ic) {
+            return added;
+        }
+        for (auto *action : ic->statusArea().allActions()) {
             if (!action->id()) {
                 // Obviously it's not registered with ui manager.
                 continue;
             }
             menu_.insertAction(&configureAction_, action);
+            added = true;
+        }
+        return added;
+    };
+    auto *instance = ui_->parent()->instance();
+    if (!addStatusActions(instance->mostRecentInputContext())) {
+        bool added = false;
+        instance->inputContextManager().foreach(
+            [&addStatusActions, &added](InputContext *ic) {
+                added = addStatusActions(ic);
+                return !added;
+            });
+        if (!added) {
+            addStatusActions(
+                instance->inputContextManager().dummyInputContext());
         }
     }
 }
