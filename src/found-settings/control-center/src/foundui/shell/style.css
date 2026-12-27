@@ -71,6 +71,39 @@ headerbar button.titlebutton.close,
   padding: 0;
   margin: 4px 2px;
   border-radius: 12px;
+  transition: none;
+  transition-duration: 0ms;
+}
+
+headerbar button.titlebutton:hover,
+headerbar button.titlebutton:active,
+.titlebar button.titlebutton:hover,
+.titlebar button.titlebutton:active {
+  transition: none;
+  transition-duration: 0ms;
+}
+
+headerbar button.titlebutton.close:hover,
+headerbar button.titlebutton.close:active,
+.titlebar button.titlebutton.close:hover,
+.titlebar button.titlebutton.close:active {
+  background-color: transparent;
+  background-image: url("/usr/share/found-desktop/close-window-hover.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  border-color: transparent;
+  box-shadow: none;
+  color: #ffffff;
+  -gtk-icon-shadow: none;
+  transition: none;
+  transition-duration: 0ms;
+}
+
+headerbar button.titlebutton.close:hover image,
+headerbar button.titlebutton.close:active image,
+.titlebar button.titlebutton.close:hover image,
+.titlebar button.titlebutton.close:active image {
+  opacity: 0;
 }
 
 separator,
