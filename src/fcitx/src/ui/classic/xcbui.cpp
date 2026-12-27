@@ -23,6 +23,9 @@
 #include <xcb/xcb.h>
 #include <xcb/xcb_aux.h>
 #include <xcb/xinerama.h>
+#include <xcb/xcb_keysyms.h>
+#include <xcb/xinput.h>
+#include <X11/keysym.h>
 #include <xcb/xproto.h>
 #include "fcitx-utils/endian_p.h"
 #include "fcitx-utils/eventloopinterface.h"
@@ -235,6 +238,16 @@ XCBUI::XCBUI(ClassicUI *parent, const std::string &name, xcb_connection_t *conn,
         parent_->xcb()->call<IXCBModule::addEventFilter>(
             name, [this](xcb_connection_t *, xcb_generic_event_t *event) {
                 uint8_t response_type = event->response_type & ~0x80;
+                if (response_type == XCB_GE_GENERIC && xinputOpcode_ &&
+                    event->pad0 == xinputOpcode_) {
+                    auto *ge = reinterpret_cast<xcb_ge_generic_event_t *>(event);
+                    if (ge->event_type == XCB_INPUT_RAW_KEY_PRESS ||
+                        ge->event_type == XCB_INPUT_RAW_KEY_RELEASE) {
+                        auto *raw = reinterpret_cast<xcb_input_raw_key_press_event_t *>(event);
+                        handleRawKey(raw->detail,
+                                     ge->event_type == XCB_INPUT_RAW_KEY_RELEASE);
+                    }
+                }
                 switch (response_type) {
                 case XCB_CLIENT_MESSAGE: {
                     auto *client_message =
@@ -310,8 +323,83 @@ XCBUI::XCBUI(ClassicUI *parent, const std::string &name, xcb_connection_t *conn,
     CLASSICUI_DEBUG() << "Xft.dpi: " << fontOption_.dpi;
     initScreen();
     refreshCompositeManager();
+    initGlobalHotkey();
     trayWindow_->initTray();
     refreshManager();
+}
+
+
+void XCBUI::initGlobalHotkey() {
+    // Listen to raw key events so Ctrl+Space / Ctrl+Shift can switch E/V
+    // even on an empty desktop where no input context receives keys.
+    const auto *ext = xcb_get_extension_data(conn_, &xcb_input_id);
+    if (!ext || !ext->present) {
+        return;
+    }
+    xinputOpcode_ = ext->major_opcode;
+    xcb_input_xi_query_version(conn_, 2, 0);
+    struct {
+        xcb_input_event_mask_t head;
+        uint32_t mask;
+    } mask;
+    mask.head.deviceid = XCB_INPUT_DEVICE_ALL;
+    mask.head.mask_len = 1;
+    mask.mask = XCB_INPUT_XI_EVENT_MASK_RAW_KEY_PRESS |
+                XCB_INPUT_XI_EVENT_MASK_RAW_KEY_RELEASE;
+    xcb_input_xi_select_events(conn_, root_, 1, &mask.head);
+    xcb_flush(conn_);
+}
+
+void XCBUI::handleRawKey(uint32_t keycode, bool release) {
+    auto *symbols = xcb_key_symbols_alloc(conn_);
+    if (!symbols) {
+        return;
+    }
+    xcb_keysym_t sym = xcb_key_symbols_get_keysym(
+        symbols, static_cast<xcb_keycode_t>(keycode), 0);
+    xcb_key_symbols_free(symbols);
+    const bool isCtrl = sym == XK_Control_L || sym == XK_Control_R;
+    const bool isShift = sym == XK_Shift_L || sym == XK_Shift_R;
+    auto *instance = parent_->instance();
+    auto *recent = instance->mostRecentInputContext();
+    const bool focused = recent && recent->hasFocus();
+    if (release) {
+        if (sym == XK_space) {
+            ctrlSpaceDown_ = false;
+        }
+        if (ctrlShiftPending_ && (isCtrl || isShift)) {
+            ctrlShiftPending_ = false;
+            if (!focused) {
+                instance->toggle();
+                trayWindow_->update();
+            }
+        }
+        if (isCtrl) {
+            ctrlDown_ = false;
+        }
+        if (isShift) {
+            shiftDown_ = false;
+        }
+        return;
+    }
+    if (isCtrl) {
+        ctrlDown_ = true;
+    }
+    if (isShift) {
+        shiftDown_ = true;
+    }
+    if (isCtrl || isShift) {
+        ctrlShiftPending_ = ctrlDown_ && shiftDown_;
+        return;
+    }
+    ctrlShiftPending_ = false;
+    if (sym == XK_space && ctrlDown_ && !ctrlSpaceDown_) {
+        ctrlSpaceDown_ = true;
+        if (!focused) {
+            instance->toggle();
+            trayWindow_->update();
+        }
+    }
 }
 
 XCBUI::~XCBUI() {

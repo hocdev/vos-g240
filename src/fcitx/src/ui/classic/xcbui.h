@@ -85,6 +85,8 @@ private:
     void readXSettings();
     void initScreen();
     void scheduleUpdateScreen();
+    void initGlobalHotkey();
+    void handleRawKey(uint32_t keycode, bool release);
 
     static void destroyCairoDevice(cairo_device_t *device);
 
@@ -123,6 +125,11 @@ private:
     std::vector<std::pair<Rect, int>> rects_;
 
     std::vector<std::unique_ptr<HandlerTableEntryBase>> eventHandlers_;
+    uint8_t xinputOpcode_ = 0;
+    bool ctrlDown_ = false;
+    bool shiftDown_ = false;
+    bool ctrlShiftPending_ = false;
+    bool ctrlSpaceDown_ = false;
 };
 
 void addEventMaskToWindow(xcb_connection_t *conn, xcb_window_t wid,
