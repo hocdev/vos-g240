@@ -534,7 +534,7 @@ jobs:
                   /usr/lib/syslinux/modules/bios/libmenu.c32 \
                   /usr/lib/syslinux/modules/bios/vesamenu.c32 \
                   work/iso/isolinux/
-          sudo cp boot/splash.png work/iso/isolinux/splash.png
+          sudo cp boot/splash-bios.png work/iso/isolinux/splash.png
 
           sudo tee work/iso/isolinux/isolinux.cfg > /dev/null << 'EOF'
           # D-I config version 2.0
@@ -589,9 +589,10 @@ jobs:
 
           # 2. Cấu hình menu GRUB2 (UEFI) theo đúng cấu hình ISO gốc
           sudo cp /usr/share/grub/unicode.pf2 work/iso/boot/grub/unicode.pf2
+          sudo cp boot/splash.png work/iso/boot/grub/splash.png
           sudo tee work/iso/boot/grub/grub.cfg > /dev/null << EOF
           if loadfont /boot/grub/unicode.pf2 ; then
-            set gfxmode=800x600
+            set gfxmode=auto
             set gfxpayload=keep
             insmod efi_gop
             insmod efi_uga
@@ -602,7 +603,10 @@ jobs:
             terminal_output gfxterm
           fi
 
-          if background_image /isolinux/splash.png; then
+          if background_image /boot/grub/splash.png; then
+            set color_normal=light-gray/black
+            set color_highlight=white/black
+          elif background_image /isolinux/splash.png; then
             set color_normal=light-gray/black
             set color_highlight=white/black
           elif background_image /splash.png; then
