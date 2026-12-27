@@ -18,6 +18,7 @@
 #include <xcb/xcb.h>
 #include <xcb/xcb_ewmh.h>
 #include <xcb/xproto.h>
+struct xcb_key_symbols_t;
 #include "fcitx-utils/eventloopinterface.h"
 #include "fcitx-utils/handlertable_details.h"
 #include "fcitx-utils/misc.h"
@@ -126,6 +127,7 @@ private:
 
     std::vector<std::unique_ptr<HandlerTableEntryBase>> eventHandlers_;
     uint8_t xinputOpcode_ = 0;
+    xcb_key_symbols_t *keySymbols_ = nullptr;
     bool ctrlDown_ = false;
     bool shiftDown_ = false;
     bool ctrlShiftPending_ = false;

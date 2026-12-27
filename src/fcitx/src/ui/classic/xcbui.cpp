@@ -337,6 +337,7 @@ void XCBUI::initGlobalHotkey() {
         return;
     }
     xinputOpcode_ = ext->major_opcode;
+    keySymbols_ = xcb_key_symbols_alloc(conn_);
     xcb_input_xi_query_version(conn_, 2, 0);
     struct {
         xcb_input_event_mask_t head;
@@ -351,13 +352,11 @@ void XCBUI::initGlobalHotkey() {
 }
 
 void XCBUI::handleRawKey(uint32_t keycode, bool release) {
-    auto *symbols = xcb_key_symbols_alloc(conn_);
-    if (!symbols) {
+    if (!keySymbols_) {
         return;
     }
     xcb_keysym_t sym = xcb_key_symbols_get_keysym(
-        symbols, static_cast<xcb_keycode_t>(keycode), 0);
-    xcb_key_symbols_free(symbols);
+        keySymbols_, static_cast<xcb_keycode_t>(keycode), 0);
     const bool isCtrl = sym == XK_Control_L || sym == XK_Control_R;
     const bool isShift = sym == XK_Shift_L || sym == XK_Shift_R;
     auto *instance = parent_->instance();
@@ -403,6 +402,9 @@ void XCBUI::handleRawKey(uint32_t keycode, bool release) {
 }
 
 XCBUI::~XCBUI() {
+    if (keySymbols_) {
+        xcb_key_symbols_free(keySymbols_);
+    }
     inputWindow_.reset();
     trayWindow_.reset();
     device_.reset();
