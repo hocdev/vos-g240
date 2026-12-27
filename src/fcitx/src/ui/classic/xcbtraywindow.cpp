@@ -119,7 +119,34 @@ bool XCBTrayWindow::filterEvent(xcb_generic_event_t *event) {
                                .setSize(1, 1),
                            ConstrainAdjustment::Flip);
             } else if (press->detail == XCB_BUTTON_INDEX_1) {
-                ui_->parent()->instance()->toggle();
+                auto *instance = ui_->parent()->instance();
+                if (instance->mostRecentInputContext()) {
+                    instance->toggle();
+                } else if (auto *dummy = instance->inputContextManager()
+                                              .dummyInputContext()) {
+                    // On the desktop with nothing open there is no input
+                    // context, but E/V must still switch: toggle the
+                    // dummy input context between the first input method
+                    // and the group's default one.
+                    const auto &group =
+                        instance->inputMethodManager().currentGroup();
+                    const auto &list = group.inputMethodList();
+                    if (list.size() > 1) {
+                        const auto current = instance->inputMethod(dummy);
+                        std::string target = group.defaultInputMethod();
+                        if (target == list.front().name() ||
+                            target.empty()) {
+                            target = list[1].name();
+                        }
+                        instance->setCurrentInputMethod(
+                            dummy,
+                            current == list.front().name()
+                                ? target
+                                : list.front().name(),
+                            false);
+                    }
+                }
+                update();
             } else if (press->detail == XCB_BUTTON_INDEX_4) {
                 ui_->parent()->instance()->enumerate(true);
             } else if (press->detail == XCB_BUTTON_INDEX_5) {
@@ -358,7 +385,12 @@ void XCBTrayWindow::postCreateWindow() {
 void XCBTrayWindow::paint(cairo_t *c) {
     auto &theme = ui_->parent()->theme();
     auto *instance = ui_->parent()->instance();
-    auto *ic = ui_->parent()->instance()->lastFocusedInputContext();
+    // Fall back to the dummy input context so the tray icon still
+    // reflects E/V on the desktop before anything is focused.
+    auto *ic = instance->mostRecentInputContext();
+    if (!ic) {
+        ic = instance->inputContextManager().dummyInputContext();
+    }
     std::string icon = "vos-input-us";
     std::string label;
     const InputMethodEntry *entry = nullptr;
@@ -531,6 +563,12 @@ void XCBTrayWindow::updateInputMethodMenu() {
     const auto &list = imManager.currentGroup().inputMethodList();
     inputMethodActions_.clear();
     auto *ic = ui_->parent()->instance()->mostRecentInputContext();
+    if (!ic) {
+        ic = ui_->parent()
+                 ->instance()
+                 ->inputContextManager()
+                 .dummyInputContext();
+    }
     for (size_t i = 0; i < list.size(); i++) {
         const auto *entry = imManager.entry(list[i].name());
         if (!entry) {
@@ -544,8 +582,14 @@ void XCBTrayWindow::updateInputMethodMenu() {
         }
         inputMethodAction.connect<SimpleAction::Activated>(
             [this, imName = entry->uniqueName()](InputContext *ic) {
-                ui_->parent()->instance()->setCurrentInputMethod(ic, imName,
-                                                                 false);
+                auto *instance = ui_->parent()->instance();
+                if (!ic) {
+                    // Desktop with nothing open: switch on the dummy
+                    // input context so E/V still changes.
+                    ic = instance->inputContextManager().dummyInputContext();
+                }
+                instance->setCurrentInputMethod(ic, imName, false);
+                update();
             });
         inputMethodAction.setCheckable(true);
         inputMethodAction.setChecked(
