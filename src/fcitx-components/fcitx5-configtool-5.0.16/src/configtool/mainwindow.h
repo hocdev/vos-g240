@@ -40,6 +40,7 @@ private Q_SLOTS:
 private:
     void handleChanged(bool state);
     bool changed_ = false;
+    bool addonLoaded_ = false;
     DBusProvider *dbus_;
     ErrorOverlay *errorOverlay_;
     IMPage *impage_;

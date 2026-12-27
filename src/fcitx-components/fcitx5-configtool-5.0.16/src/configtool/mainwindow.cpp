@@ -12,6 +12,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSessionManager>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <fcitx-utils/i18n.h>
 
@@ -297,7 +298,17 @@ MainWindow::MainWindow(QWidget *parent)
     connect(this, &MainWindow::changed, this, &MainWindow::handleChanged);
 
     connect(buttonBox, &QDialogButtonBox::clicked, this, &MainWindow::clicked);
-    load();
+    // Load the Addons page lazily, only when its tab is first opened,
+    // so opening the settings window does not wait for it.
+    connect(pageWidget, &QTabWidget::currentChanged, this, [this](int index) {
+        if (index == 2 && !addonLoaded_) {
+            addonLoaded_ = true;
+            addonPage_->load();
+        }
+    });
+    // Show the window first, then load the pages: the DBus calls in
+    // load() can take a while and must not block the window appearing.
+    QTimer::singleShot(0, this, [this]() { load(); });
 
     buttonBox->button(QDialogButtonBox::Apply)->setText(_("&Apply"));
     buttonBox->button(QDialogButtonBox::Ok)->setText(_("&OK"));
@@ -316,7 +327,9 @@ void MainWindow::handleChanged(bool changed) {
 
 void MainWindow::load() {
     impage_->load();
-    addonPage_->load();
+    if (addonLoaded_) {
+        addonPage_->load();
+    }
     vietnameseConfigPage_->load();
     configPage_->load();
     Q_EMIT changed(false);
@@ -324,7 +337,9 @@ void MainWindow::load() {
 
 void MainWindow::save() {
     impage_->save();
-    addonPage_->save();
+    if (addonLoaded_) {
+        addonPage_->save();
+    }
     vietnameseConfigPage_->save();
     configPage_->save();
     Q_EMIT changed(false);
