@@ -464,7 +464,6 @@ cdos_window_clone_post_init (CdosWindowClone *self, MetaWindowActor *window_acto
     MetaButtonLayout button_layout;
     StSide close_button_side;
     StWidget *close_button;
-    ClutterActor *close_icon;
 
     if (window_actor == NULL)
         return;
@@ -520,10 +519,6 @@ cdos_window_clone_post_init (CdosWindowClone *self, MetaWindowActor *window_acto
                                  NULL);
     self->close_button = close_button;
     clutter_actor_set_pivot_point ((ClutterActor *)close_button, 0.5, 0.5);
-    close_icon = g_object_new (ST_TYPE_ICON,
-                               "icon-name", "close-window",
-                               NULL);
-    st_bin_set_child ((StBin *)close_button, close_icon);
     /*
     constraint = clutter_align_constraint_new (self->clone,
                                                CLUTTER_ALIGN_X_AXIS,

@@ -378,3 +378,30 @@
     background: rgba(255, 255, 255, 0.68);
     border-radius: 8px;
 }
+
+StButton.workspace-close-button,
+StButton.window-close {
+    background-image: url("close-window.png");
+    background-color: transparent;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 12px;
+    padding: 0;
+    -cdos-close-overlap: 12px;
+}
+
+StButton.workspace-close-button:hover,
+StButton.workspace-close-button:active,
+StButton.window-close:hover,
+StButton.window-close:active {
+    background-image: url("close-window-hover.png");
+}
+
+StButton.workspace-close-button StIcon,
+StButton.window-close StIcon {
+    icon-size: 1px;
+    width: 0px;
+    height: 0px;
+    color: transparent;
+}

@@ -546,8 +546,6 @@ cdos_overview_workspace_thumbnail_post_init (CdosOverviewWorkspaceThumbnail *sel
     clutter_actor_add_child (self->caption_box, CLUTTER_ACTOR (self->caption));
     self->close_button = g_object_ref_sink (g_object_new (ST_TYPE_BUTTON,
         "style-class", "workspace-close-button", "can-focus", TRUE, NULL));
-    ClutterActor *close_icon = g_object_new (ST_TYPE_ICON, "icon-name", "close-window", NULL);
-    st_bin_set_child (ST_BIN (self->close_button), close_icon);
     g_signal_connect_object (self->close_button, "clicked", G_CALLBACK (close_workspace), self, 0);
 
     GList *windows = cdos_global_get_window_actors (cdos_global_get ()); // filter(self->isMyWindow, self);
