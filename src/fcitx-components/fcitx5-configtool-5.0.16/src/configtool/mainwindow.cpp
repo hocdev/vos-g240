@@ -192,6 +192,10 @@ MainWindow::MainWindow(QWidget *parent)
         }
         QTreeView::item, QListView::item {
             padding: 3px 6px;
+            /* Inset, rounded highlight so the first/last row's blue
+               background does not cover the list's rounded corners. */
+            margin: 1px 3px;
+            border-radius: 5px;
         }
         QTreeView::item:hover, QListView::item:hover {
             background-color: #f4f9fe;
