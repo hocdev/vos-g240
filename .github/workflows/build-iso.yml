@@ -115,10 +115,16 @@ jobs:
                 libxapp-dev \
                 libpoppler-glib-dev libpoppler-cpp-dev ghostscript poppler-utils \
                 librsvg2-bin libgdk-pixbuf2.0-bin \
-                qtbase5-dev qtbase5-dev-tools
+                qtbase5-dev qtbase5-dev-tools qtbase5-private-dev \
+                cmake extra-cmake-modules zstd \
+                libfmt-dev libdbus-1-dev libevdev-dev libwayland-bin \
+                uthash-dev nlohmann-json3-dev libgtk2.0-dev librsvg2-dev libexpat1-dev \
+                libxcb-xtest0-dev libxcb-util-dev libxcb-keysyms1-dev libxcb-xfixes0-dev \
+                libxcb-icccm4-dev libxcb-xinerama0-dev libxcb-ewmh-dev libxcb-image0-dev
 
               bash src/build.sh --list | tee /tmp/vos-packages
               bash src/build.sh custom-debs
+              test -s custom-debs/fcitx5_*.deb
               while read -r directory archive; do
                 deb="custom-debs/$archive"
                 test -s "$deb"
@@ -398,6 +404,8 @@ jobs:
               zip \
               7zip \
               nano \
+              im-config \
+              fcitx5 \
               cinnamon-l10n- \
               gnome-control-center- \
               gnome-control-center-data-
@@ -414,8 +422,14 @@ jobs:
               fi
             done
 
-            # Cấu hình biến môi trường bộ gõ mặc định cho Clutter/X11 (tránh cảnh báo fallback fcitx khi chưa cài bộ gõ)
-            grep -q '^CLUTTER_IM_MODULE=' /etc/environment 2>/dev/null || echo 'CLUTTER_IM_MODULE=xim' >> /etc/environment
+            # Cấu hình bộ gõ tiếng Việt Fcitx 5 mặc định cho GTK/Qt/X11/Clutter
+            for kv in GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx XMODIFIERS=@im=fcitx CLUTTER_IM_MODULE=fcitx; do
+              key=\${kv%%=*}
+              grep -q \"^\${key}=\" /etc/environment 2>/dev/null || echo \"\$kv\" >> /etc/environment
+            done
+            mkdir -p /etc/skel/.config/fcitx5
+            printf 'run_im fcitx5\n' > /etc/skel/.xinputrc
+            printf '[Groups/0]\nName=Default\nDefault Layout=us\nDefaultIM=vietnamese\n\n[Groups/0/Items/0]\nName=keyboard-us\nLayout=\n\n[Groups/0/Items/1]\nName=vietnamese\nLayout=\n\n[GroupOrder]\n0=Default\n' > /etc/skel/.config/fcitx5/profile
 
             # Hỗ trợ chế độ OnlyInstall từ menu boot (tham số kernel only-installer)
             printf '#!/bin/sh\ngrep -qw only-installer /proc/cmdline || exit 0\nexec /usr/bin/vos-launch-installer\n' > /usr/local/bin/only-installer-launch

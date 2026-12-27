@@ -281,3 +281,5 @@ found_gtk_libdir="$dep_stage/libfound-gtk3/usr/lib/x86_64-linux-gnu"
 for pkg in "${PACKAGES[@]}"; do
   build_pkg_archive "$pkg"
 done
+
+bash "$SRC_ROOT/build-fcitx5.sh" "$OUT_DIR" "$dep_stage/finalize-stage"
