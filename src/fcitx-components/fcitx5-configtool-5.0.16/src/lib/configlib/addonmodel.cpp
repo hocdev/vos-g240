@@ -306,6 +306,10 @@ bool AddonProxyModel::filterAddon(const QModelIndex &index) const {
     auto uniqueName = index.data(AddonNameRole).toString();
     auto comment = index.data(CommentRole).toString();
 
+    if (uniqueName == "vietnamese") {
+        return false;
+    }
+
     if (!filterText_.isEmpty()) {
         return name.contains(filterText_, Qt::CaseInsensitive) ||
                uniqueName.contains(filterText_, Qt::CaseInsensitive) ||

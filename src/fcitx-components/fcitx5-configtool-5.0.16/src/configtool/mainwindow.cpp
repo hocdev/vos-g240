@@ -46,11 +46,22 @@ MainWindow::MainWindow(QWidget *parent)
     });
     auto configContainer = new QWidget(this);
     auto configLayout = new QVBoxLayout(configContainer);
+    configLayout->setContentsMargins(0, 0, 0, 0);
+    configLayout->setSpacing(0);
+
+    auto vietnameseWrapper = new QWidget(configContainer);
+    auto vietnameseWrapperLayout = new QVBoxLayout(vietnameseWrapper);
+    vietnameseWrapperLayout->setContentsMargins(9, 9, 9, 0);
+    vietnameseWrapperLayout->setSpacing(0);
+
     auto vietnameseGroup =
-        new QGroupBox(QString::fromUtf8("Bộ gõ Tiếng Việt"), configContainer);
+        new QGroupBox(QString::fromUtf8("Bộ gõ Tiếng Việt"), vietnameseWrapper);
     auto vietnameseLayout = new QVBoxLayout(vietnameseGroup);
+    vietnameseLayout->setContentsMargins(9, 9, 9, 9);
     vietnameseLayout->addWidget(vietnameseConfigPage_);
-    configLayout->addWidget(vietnameseGroup);
+    vietnameseWrapperLayout->addWidget(vietnameseGroup);
+
+    configLayout->addWidget(vietnameseWrapper);
     configLayout->addWidget(configPage_);
     configLayout->addStretch();
 
