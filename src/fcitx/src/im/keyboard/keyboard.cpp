@@ -219,7 +219,7 @@ std::vector<InputMethodEntry> KeyboardEngine::listInputMethods() {
         auto description = !layoutInfo.description.empty()
                                ? D_("xkeyboard-config", layoutInfo.description)
                                : layoutInfo.name;
-        auto name = _("Keyboard - {0}", description);
+        std::string name = description;
         auto uniqueName = imNamePrefix + layoutInfo.name;
         const bool isUs = uniqueName == "keyboard-us";
         if (isUs) {
@@ -241,8 +241,7 @@ std::vector<InputMethodEntry> KeyboardEngine::listInputMethods() {
                 !variantInfo.description.empty()
                     ? D_("xkeyboard-config", variantInfo.description)
                     : variantInfo.name;
-            auto name =
-                _("Keyboard - {0} - {1}", description, variantDescription);
+            auto name = stringutils::concat(description, " - ", variantDescription);
             auto uniqueName = stringutils::concat(imNamePrefix, layoutInfo.name,
                                                   "-", variantInfo.name);
 

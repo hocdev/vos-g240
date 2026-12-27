@@ -58,9 +58,15 @@ MainWindow::MainWindow(QWidget *parent)
         new QGroupBox(QString::fromUtf8("Bộ gõ Tiếng Việt"), vietnameseWrapper);
     auto vietnameseLayout = new QVBoxLayout(vietnameseGroup);
     vietnameseLayout->setContentsMargins(9, 9, 9, 9);
+    if (auto *vnInner = vietnameseConfigPage_->layout()) {
+        vnInner->setContentsMargins(0, 0, 0, 0);
+    }
     vietnameseLayout->addWidget(vietnameseConfigPage_);
     vietnameseWrapperLayout->addWidget(vietnameseGroup);
 
+    if (auto *cfgInner = configPage_->layout()) {
+        cfgInner->setContentsMargins(0, 0, 0, 0);
+    }
     configLayout->addWidget(vietnameseWrapper);
     configLayout->addWidget(configPage_);
     configLayout->addStretch();
