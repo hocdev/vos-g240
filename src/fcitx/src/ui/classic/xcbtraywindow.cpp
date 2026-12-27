@@ -524,6 +524,9 @@ void XCBTrayWindow::updateInputMethodMenu() {
         inputMethodActions_.emplace_back();
         auto &inputMethodAction = inputMethodActions_.back();
         inputMethodAction.setShortText(entry->name());
+        if (!entry->icon().empty()) {
+            inputMethodAction.setIcon(entry->icon());
+        }
         inputMethodAction.connect<SimpleAction::Activated>(
             [this, imName = entry->uniqueName()](InputContext *ic) {
                 ui_->parent()->instance()->setCurrentInputMethod(ic, imName,

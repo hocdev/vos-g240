@@ -558,9 +558,7 @@ void XCBMenu::update() {
         YGNodeReset(item.subMenu_.get());
 
         if (item.isSeparator_) {
-            YGNodeStyleSetHeight(item.self_.get(), separator.isPattern()
-                                                       ? 2
-                                                       : separator.height());
+            YGNodeStyleSetHeight(item.self_.get(), 1);
             YGNodeInsertChild(rootNode_.get(), item.self_.get(), index);
             continue;
         }
@@ -631,7 +629,7 @@ void XCBMenu::update() {
                         absolute<YGNodeLayoutGetTop>(item.self_.get()),
                         renderWidth - *theme.menu->contentMargin->marginLeft -
                             *theme.menu->contentMargin->marginRight,
-                        (separator.isPattern() ? 2 : -1), /*alpha=*/1.0);
+                        1, /*alpha=*/1.0);
             continue;
         }
 
