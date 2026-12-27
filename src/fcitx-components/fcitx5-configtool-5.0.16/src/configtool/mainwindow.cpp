@@ -7,10 +7,12 @@
 #include "mainwindow.h"
 #include "logging.h"
 #include "verticalscrollarea.h"
+#include <QGroupBox>
 #include <QKeyEvent>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSessionManager>
+#include <QVBoxLayout>
 #include <fcitx-utils/i18n.h>
 
 namespace fcitx {
@@ -21,6 +23,8 @@ MainWindow::MainWindow(QWidget *parent)
       errorOverlay_(new ErrorOverlay(dbus_, this)),
       impage_(new IMPage(dbus_, this)),
       addonPage_(new AddonSelector(this, dbus_)),
+      vietnameseConfigPage_(
+          new ConfigWidget("fcitx://config/addon/vietnamese", dbus_, this)),
       configPage_(new ConfigWidget("fcitx://config/global", dbus_, this)) {
     QGuiApplication::setFallbackSessionManagementEnabled(false);
     connect(qApp, &QGuiApplication::commitDataRequest, this,
@@ -40,11 +44,23 @@ MainWindow::MainWindow(QWidget *parent)
         qCDebug(KCM_FCITX5) << "AddonSelector changed";
         Q_EMIT changed(true);
     });
+    auto configContainer = new QWidget(this);
+    auto configLayout = new QVBoxLayout(configContainer);
+    auto vietnameseGroup =
+        new QGroupBox(QString::fromUtf8("Bộ gõ Tiếng Việt"), configContainer);
+    auto vietnameseLayout = new QVBoxLayout(vietnameseGroup);
+    vietnameseLayout->addWidget(vietnameseConfigPage_);
+    configLayout->addWidget(vietnameseGroup);
+    configLayout->addWidget(configPage_);
+    configLayout->addStretch();
+
     auto configPageWrapper = new VerticalScrollArea;
-    configPageWrapper->setWidget(configPage_);
+    configPageWrapper->setWidget(configContainer);
     pageWidget->addTab(impage_, _("Input Method"));
     pageWidget->addTab(configPageWrapper, _("Global Options"));
     pageWidget->addTab(addonPage_, _("Addons"));
+    connect(vietnameseConfigPage_, &ConfigWidget::changed, this,
+            [this]() { Q_EMIT changed(true); });
     connect(configPage_, &ConfigWidget::changed, this,
             [this]() { Q_EMIT changed(true); });
 
@@ -71,6 +87,7 @@ void MainWindow::handleChanged(bool changed) {
 void MainWindow::load() {
     impage_->load();
     addonPage_->load();
+    vietnameseConfigPage_->load();
     configPage_->load();
     Q_EMIT changed(false);
 }
@@ -78,11 +95,13 @@ void MainWindow::load() {
 void MainWindow::save() {
     impage_->save();
     addonPage_->save();
+    vietnameseConfigPage_->save();
     configPage_->save();
     Q_EMIT changed(false);
 }
 
 void MainWindow::defaults() {
+    vietnameseConfigPage_->buttonClicked(QDialogButtonBox::RestoreDefaults);
     configPage_->buttonClicked(QDialogButtonBox::RestoreDefaults);
     Q_EMIT changed(true);
 }

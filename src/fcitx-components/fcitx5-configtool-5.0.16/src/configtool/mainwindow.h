@@ -44,6 +44,7 @@ private:
     ErrorOverlay *errorOverlay_;
     IMPage *impage_;
     AddonSelector *addonPage_;
+    ConfigWidget *vietnameseConfigPage_;
     ConfigWidget *configPage_;
 };
 } // namespace kcm
