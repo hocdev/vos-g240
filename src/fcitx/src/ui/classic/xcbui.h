@@ -18,7 +18,7 @@
 #include <xcb/xcb.h>
 #include <xcb/xcb_ewmh.h>
 #include <xcb/xproto.h>
-struct xcb_key_symbols_t;
+typedef struct _XCBKeySymbols xcb_key_symbols_t;
 #include "fcitx-utils/eventloopinterface.h"
 #include "fcitx-utils/handlertable_details.h"
 #include "fcitx-utils/misc.h"
