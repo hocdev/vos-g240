@@ -519,15 +519,13 @@ jobs:
             udevadm verify /etc/udev/rules.d/90-alsa-restore.rules
           fi
           # Prevent Plymouth from replaying the boot splash twice across initramfs -> systemd handoff.
-          # Debian initramfs-tools starts plymouthd without /run/plymouth/pid, so check `plymouth --ping`
-          # before starting a second plymouthd or calling `plymouth show-splash` again.
+          # Only start plymouthd and call show-splash if initramfs plymouthd is not already running.
           mkdir -p /etc/systemd/system/plymouth-start.service.d /etc/plymouth
           printf '%s\n' \
             '[Service]' \
             'ExecStart=' \
-            "ExecStart=/bin/sh -c 'if ! /usr/bin/plymouth --ping; then exec /usr/sbin/plymouthd --mode=boot --pid-file=/run/plymouth/pid --attach-to-session; fi'" \
+            "ExecStart=/bin/sh -c 'if ! /usr/bin/plymouth --ping; then /usr/sbin/plymouthd --mode=boot --pid-file=/run/plymouth/pid --attach-to-session && /usr/bin/plymouth show-splash; fi'" \
             'ExecStartPost=' \
-            "ExecStartPost=/bin/sh -c 'if [ -f /run/plymouth/pid ]; then /usr/bin/plymouth show-splash; fi'" \
             > /etc/systemd/system/plymouth-start.service.d/10-no-double-splash.conf
           for mod in vmwgfx vboxvideo virtio_gpu; do
             grep -qxF "$mod" /etc/initramfs-tools/modules 2>/dev/null || echo "$mod" >> /etc/initramfs-tools/modules
@@ -616,13 +614,13 @@ jobs:
             MENU LABEL VOS Desktop 1.0 G100 Live (kernel ${KVER_SHORT})
             SAY "Booting VOS Desktop 1.0 G100 Live (kernel ${KVER_SHORT})..."
             LINUX /live/vmlinuz
-            APPEND initrd=/live/initrd.img boot=live loglevel=0 plymouth.ignore-serial-consoles components hostname=VOS username=user user-fullname=VOS locales=en_US.UTF-8 quiet splash
+            APPEND initrd=/live/initrd.img boot=live plymouth.ignore-serial-consoles components hostname=VOS username=user user-fullname=VOS locales=en_US.UTF-8 quiet loglevel=0 vt.global_cursor_default=0 splash
 
           LABEL onlyinstall
             MENU LABEL VOS Desktop 1.0 G100 OnlyInstall (kernel ${KVER_SHORT})
             SAY "Booting VOS Desktop 1.0 G100 OnlyInstall Mode (kernel ${KVER_SHORT})..."
             LINUX /live/vmlinuz
-            APPEND initrd=/live/initrd.img boot=live loglevel=0 plymouth.ignore-serial-consoles components hostname=VOS username=user user-fullname=VOS locales=en_US.UTF-8 quiet splash only-installer
+            APPEND initrd=/live/initrd.img boot=live plymouth.ignore-serial-consoles components hostname=VOS username=user user-fullname=VOS locales=en_US.UTF-8 quiet loglevel=0 vt.global_cursor_default=0 splash only-installer
 
           LABEL mainmenu
             MENU LABEL Back
@@ -666,12 +664,12 @@ jobs:
           fi
 
           menuentry "VOS Desktop 1.0 G100 Live (kernel ${KVER_SHORT})" {
-            linux /live/vmlinuz boot=live loglevel=0 plymouth.ignore-serial-consoles "\${loopback}" components hostname=VOS username=user user-fullname=VOS locales=en_US.UTF-8 quiet splash
+            linux /live/vmlinuz boot=live plymouth.ignore-serial-consoles "\${loopback}" components hostname=VOS username=user user-fullname=VOS locales=en_US.UTF-8 quiet loglevel=0 vt.global_cursor_default=0 splash
             initrd /live/initrd.img
           }
 
           menuentry "VOS Desktop 1.0 G100 OnlyInstall (kernel ${KVER_SHORT})" {
-            linux /live/vmlinuz boot=live loglevel=0 plymouth.ignore-serial-consoles components hostname=VOS username=user user-fullname=VOS locales=en_US.UTF-8 quiet splash "\${loopback}" only-installer
+            linux /live/vmlinuz boot=live plymouth.ignore-serial-consoles components hostname=VOS username=user user-fullname=VOS locales=en_US.UTF-8 quiet loglevel=0 vt.global_cursor_default=0 splash "\${loopback}" only-installer
             initrd /live/initrd.img
           }
           EOF

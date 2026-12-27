@@ -138,13 +138,43 @@ headerbar button.titlebutton.close:active,
     transition: none;
     transition-duration: 0ms;
 }
-headerbar button.titlebutton.close:hover image,
-headerbar button.titlebutton.close:active image,
-.titlebar button.titlebutton.close:hover image,
-.titlebar button.titlebutton.close:active image
+/* CSD windows (e.g. Nemo, Settings): Found's window-close-symbolic.png is a
+ * dark raster PNG that GTK3 GtkImage does not recolor via CSS `color` or
+ * `-gtk-icon-source`. Hide the GtkImage on hover/active and paint the light
+ * FoundDark close icon centered on the red circular button instead.
+ * Scoped with :not(.ssd) so Mutter SSD windows (which tint the icon in C)
+ * are not double-drawn. */
+window:not(.ssd) headerbar button.titlebutton.close:hover,
+window:not(.ssd) .titlebar button.titlebutton.close:hover,
+window:not(.ssd) headerbar button.titlebutton.close:active,
+window:not(.ssd) .titlebar button.titlebutton.close:active,
+dialog:not(.ssd) headerbar button.titlebutton.close:hover,
+dialog:not(.ssd) .titlebar button.titlebutton.close:hover,
+dialog:not(.ssd) headerbar button.titlebutton.close:active,
+dialog:not(.ssd) .titlebar button.titlebutton.close:active,
+messagedialog:not(.ssd) headerbar button.titlebutton.close:hover,
+messagedialog:not(.ssd) .titlebar button.titlebutton.close:hover,
+messagedialog:not(.ssd) headerbar button.titlebutton.close:active,
+messagedialog:not(.ssd) .titlebar button.titlebutton.close:active
 {
-    -gtk-icon-source: url("file:///usr/share/icons/FoundDark/actions/16/window-close-symbolic.png");
-    -gtk-icon-shadow: none;
+    background-image: url("file:///usr/share/icons/FoundDark/actions/16/window-close-symbolic.png");
+    background-repeat: no-repeat;
+    background-position: center;
+}
+window:not(.ssd) headerbar button.titlebutton.close:hover image,
+window:not(.ssd) headerbar button.titlebutton.close:active image,
+window:not(.ssd) .titlebar button.titlebutton.close:hover image,
+window:not(.ssd) .titlebar button.titlebutton.close:active image,
+dialog:not(.ssd) headerbar button.titlebutton.close:hover image,
+dialog:not(.ssd) headerbar button.titlebutton.close:active image,
+dialog:not(.ssd) .titlebar button.titlebutton.close:hover image,
+dialog:not(.ssd) .titlebar button.titlebutton.close:active image,
+messagedialog:not(.ssd) headerbar button.titlebutton.close:hover image,
+messagedialog:not(.ssd) headerbar button.titlebutton.close:active image,
+messagedialog:not(.ssd) .titlebar button.titlebutton.close:hover image,
+messagedialog:not(.ssd) .titlebar button.titlebutton.close:active image
+{
+    opacity: 0;
 }
 
 /* button::minimize and maximize */
