@@ -36,6 +36,9 @@ MainWindow::MainWindow(QWidget *parent)
             });
 
     setupUi(this);
+    // VOS: narrower window, just wide enough for the content.
+    resize(620, 640);
+    setMinimumWidth(560);
 
     qApp->setStyleSheet(QString::fromUtf8(R"(
         QMainWindow, QDialog, QScrollArea, QWidget#scrollAreaWidgetContents {
@@ -180,9 +183,24 @@ MainWindow::MainWindow(QWidget *parent)
             color: #152638;
             border: 1px solid #8ca9c1;
             border-radius: 6px;
+            padding: 3px;
             selection-background-color: #deeffc;
             selection-color: #152638;
             outline: 0;
+        }
+        QComboBox QAbstractItemView::item {
+            padding: 5px 8px;
+            margin: 1px 2px;
+            border: none;
+            border-radius: 5px;
+            min-height: 22px;
+        }
+        QComboBox QAbstractItemView::item:hover {
+            background-color: #f4f9fe;
+        }
+        QComboBox QAbstractItemView::item:selected {
+            background-color: #deeffc;
+            color: #152638;
         }
         QTreeView, QListView {
             background-color: #ffffff;

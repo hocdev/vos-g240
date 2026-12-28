@@ -167,6 +167,7 @@ void ConfigWidget::setupWidget(QWidget *widget, const QString &type,
     layout->setRowWrapPolicy(QFormLayout::DontWrapRows);
     layout->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
     layout->setLabelAlignment(Qt::AlignLeft);
+    layout->setFormAlignment(Qt::AlignRight | Qt::AlignTop);
     const auto &options = desc_[type];
     for (auto &option : options) {
         addOptionWidget(layout, option, joinPath(path, option.name()));
