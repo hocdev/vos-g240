@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Browser
+Name[vi]=Browser
+GenericName=Web Browser
+GenericName[vi]=Trình duyệt web
+Comment=Access the Internet
+Comment[vi]=Truy cập Internet
+Exec=/usr/bin/vos-browser %U
+Icon=vos-browser
+Terminal=false
+Categories=Network;WebBrowser;
+StartupNotify=false
+StartupWMClass=Vos-browser

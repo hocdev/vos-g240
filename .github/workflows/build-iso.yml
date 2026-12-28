@@ -484,6 +484,7 @@ jobs:
             command -v "$cmd"
           done
           test -s /usr/share/applications/vos-browser.desktop
+          test -x /etc/skel/Desktop/vos-browser.desktop
           test -u /opt/vos-browser/vos-browser-sandbox
           test -x /usr/lib/cdos-session/cdos-session-binary
           test -x /usr/libexec/found-backgrounds
