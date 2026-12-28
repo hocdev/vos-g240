@@ -941,15 +941,15 @@ nemo_desktop_manager_get_margins (NemoDesktopManager *manager,
     }
 
     if (*left == 0) {
-        *left += 8;
+        *left += 26;
     }
 
     if (*right == 0) {
-        *right += 8;
+        *right += 26;
     }
 
     if (*top == 0) {
-        *top += 10;
+        *top += 16;
     }
 
     *bottom += 12;
