@@ -72,7 +72,7 @@ FCITX_CONFIGURATION(
     BehaviorConfig,
     Option<bool> activeByDefault{this, "ActiveByDefault",
                                  _("Activate input method by default"),
-                                 true};
+                                 false};
     OptionWithAnnotation<PropertyPropagatePolicy,
                          PropertyPropagatePolicyI18NAnnotation>
         shareState{this, "ShareInputState",
