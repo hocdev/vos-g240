@@ -1301,7 +1301,9 @@ draw_label_text (NemoIconCanvasItem *item,
 			      NULL);
 
 	/* if the icon is highlighted, do some set-up */
-	if (needs_highlight &&
+	if (nemo_icon_container_get_is_desktop (container)) {
+		draw_frame = FALSE;
+	} else if (needs_highlight &&
 	    !details->is_renaming) {
 		state |= GTK_STATE_FLAG_SELECTED;
 
@@ -1350,12 +1352,14 @@ draw_label_text (NemoIconCanvasItem *item,
 	    !details->is_renaming) {
 		state = base_state;
 
-		if (prelight_label && item->details->is_prelit) {
-			state |= GTK_STATE_FLAG_PRELIGHT;
-		}
+		if (!nemo_icon_container_get_is_desktop (container)) {
+			if (prelight_label && item->details->is_prelit) {
+				state |= GTK_STATE_FLAG_PRELIGHT;
+			}
 
-		if (needs_highlight) {
-			state |= GTK_STATE_FLAG_SELECTED;
+			if (needs_highlight) {
+				state |= GTK_STATE_FLAG_SELECTED;
+			}
 		}
 
 		editable_layout = get_label_layout (&item->details->editable_text_layout, item, item->details->editable_text);
@@ -1555,6 +1559,83 @@ draw_pixbuf (GdkPixbuf *pixbuf,
         cairo_restore (cr);
 }
 
+static EelIRect
+compute_desktop_highlight_rect (EelIRect icon_rect,
+                                EelIRect text_rect)
+{
+	EelIRect box;
+	int icon_w = icon_rect.x1 - icon_rect.x0;
+	int cx = (icon_rect.x0 + icon_rect.x1) / 2;
+	int text_w = (text_rect.x1 > text_rect.x0) ? (text_rect.x1 - text_rect.x0) : 0;
+	int half_w = MAX ((icon_w + 28) / 2, MAX (icon_w, text_w) / 2 + 6);
+
+	box.x0 = cx - half_w;
+	box.x1 = cx + half_w;
+	box.y0 = icon_rect.y0 - 4;
+	if (text_rect.y1 > text_rect.y0) {
+		box.y1 = MAX (icon_rect.y1 + 4, text_rect.y1 - 2);
+	} else {
+		box.y1 = icon_rect.y1 + 4;
+	}
+	return box;
+}
+
+static void
+draw_desktop_highlight_box (NemoIconCanvasItem *icon_item,
+                            cairo_t            *cr,
+                            EelIRect            icon_rect)
+{
+	NemoIconCanvasItemDetails *details = icon_item->details;
+	gboolean is_selected = details->is_highlighted_for_selection || details->is_highlighted_for_drop;
+	gboolean is_hovered = details->is_prelit;
+
+	if ((!is_selected && !is_hovered) || details->is_renaming) {
+		return;
+	}
+
+	measure_label_text (icon_item);
+	EelIRect text_rect = compute_text_rectangle (icon_item, icon_rect, TRUE, BOUNDS_USAGE_FOR_DISPLAY);
+	EelIRect box = compute_desktop_highlight_rect (icon_rect, text_rect);
+
+	double x = box.x0 + 0.5;
+	double y = box.y0 + 0.5;
+	double w = (box.x1 - box.x0) - 1.0;
+	double h = (box.y1 - box.y0) - 1.0;
+	double r = 4.0;
+
+	if (w <= 2.0 || h <= 2.0) {
+		return;
+	}
+
+	cairo_save (cr);
+	cairo_new_sub_path (cr);
+	cairo_arc (cr, x + w - r, y + r, r, -G_PI / 2.0, 0.0);
+	cairo_arc (cr, x + w - r, y + h - r, r, 0.0, G_PI / 2.0);
+	cairo_arc (cr, x + r, y + h - r, r, G_PI / 2.0, G_PI);
+	cairo_arc (cr, x + r, y + r, r, G_PI, 3.0 * G_PI / 2.0);
+	cairo_close_path (cr);
+
+	if (is_selected && is_hovered) {
+		cairo_set_source_rgba (cr, 0.40, 0.72, 1.0, 0.44);
+	} else if (is_selected) {
+		cairo_set_source_rgba (cr, 0.40, 0.72, 1.0, 0.32);
+	} else {
+		cairo_set_source_rgba (cr, 1.0, 1.0, 1.0, 0.22);
+	}
+	cairo_fill_preserve (cr);
+
+	if (is_selected && is_hovered) {
+		cairo_set_source_rgba (cr, 0.68, 0.90, 1.0, 0.90);
+	} else if (is_selected) {
+		cairo_set_source_rgba (cr, 0.58, 0.84, 1.0, 0.76);
+	} else {
+		cairo_set_source_rgba (cr, 1.0, 1.0, 1.0, 0.48);
+	}
+	cairo_set_line_width (cr, 1.0);
+	cairo_stroke (cr);
+	cairo_restore (cr);
+}
+
 /* shared code to highlight or dim the passed-in pixbuf */
 static cairo_surface_t *
 real_map_surface (NemoIconCanvasItem *icon_item)
@@ -1564,13 +1645,15 @@ real_map_surface (NemoIconCanvasItem *icon_item)
 	GtkStyleContext *style;
 	GdkRGBA color;
     cairo_surface_t *surface;
+	gboolean is_desktop;
 
 	temp_pixbuf = icon_item->details->pixbuf;
 	canvas = EEL_CANVAS_ITEM(icon_item)->canvas;
+	is_desktop = nemo_icon_container_get_is_desktop (NEMO_ICON_CONTAINER (canvas));
 
 	g_object_ref (temp_pixbuf);
 
-	if (icon_item->details->is_prelit ||
+	if ((!is_desktop && icon_item->details->is_prelit) ||
 	    icon_item->details->is_highlighted_for_clipboard) {
 		old_pixbuf = temp_pixbuf;
 
@@ -1578,8 +1661,9 @@ real_map_surface (NemoIconCanvasItem *icon_item)
 		g_object_unref (old_pixbuf);
 	}
 
-	if (icon_item->details->is_highlighted_for_selection
-	    || icon_item->details->is_highlighted_for_drop) {
+	if (!is_desktop &&
+	    (icon_item->details->is_highlighted_for_selection
+	     || icon_item->details->is_highlighted_for_drop)) {
 		style = gtk_widget_get_style_context (GTK_WIDGET (canvas));
 
 		if (gtk_widget_has_focus (GTK_WIDGET (canvas))) {
@@ -1657,6 +1741,11 @@ nemo_icon_canvas_item_draw (EelCanvasItem *item,
 	gtk_style_context_add_class (context, "nemo-canvas-item");
 
 	icon_rect = icon_item->details->canvas_rect;
+
+	if (nemo_icon_container_get_is_desktop (container)) {
+		draw_desktop_highlight_box (icon_item, cr, icon_rect);
+	}
+
 	temp_surface = map_surface (icon_item);
 
     gtk_render_icon_surface (context, cr,
@@ -1854,8 +1943,17 @@ static gboolean
 hit_test (NemoIconCanvasItem *icon_item, EelIRect canvas_rect)
 {
 	NemoIconCanvasItemDetails *details;
+	NemoIconContainer *container;
 
 	details = icon_item->details;
+	container = NEMO_ICON_CONTAINER (EEL_CANVAS_ITEM (icon_item)->canvas);
+
+	if (nemo_icon_container_get_is_desktop (container)) {
+		EelIRect desktop_box = compute_desktop_highlight_rect (icon_item->details->canvas_rect, details->text_rect);
+		if (eel_irect_hits_irect (desktop_box, canvas_rect)) {
+			return TRUE;
+		}
+	}
 
 	/* Quick check to see if the rect hits the icon or text at all. */
 	if (!eel_irect_hits_irect (icon_item->details->canvas_rect, canvas_rect)
@@ -2049,6 +2147,15 @@ nemo_icon_canvas_item_ensure_bounds_up_to_date (NemoIconCanvasItem *icon_item)
 		eel_irect_union (&total_rect, &icon_rect, &text_rect);
 		eel_irect_union (&total_rect_for_layout, &icon_rect, &text_rect_for_layout);
 		eel_irect_union (&total_rect_for_entire_text, &icon_rect, &text_rect_for_entire_text);
+
+		if (nemo_icon_container_get_is_desktop (NEMO_ICON_CONTAINER (item->canvas))) {
+			EelIRect desktop_box = compute_desktop_highlight_rect (icon_rect, text_rect);
+			desktop_box.x0 -= 1;
+			desktop_box.y0 -= 1;
+			desktop_box.x1 += 1;
+			desktop_box.y1 += 1;
+			eel_irect_union (&total_rect, &total_rect, &desktop_box);
+		}
 
 		details->bounds_cache = total_rect;
 		details->bounds_cache_for_layout = total_rect_for_layout;
