@@ -24,10 +24,8 @@ namespace fcitx {
 
 namespace impl {
 
-FCITX_CONFIG_ENUM_I18N_ANNOTATION(PropertyPropagatePolicy,
-                                  N_("Chung cho mọi ứng dụng"),
-                                  N_("Theo từng ứng dụng"),
-                                  N_("Không ghi nhớ"));
+FCITX_CONFIG_ENUM_I18N_ANNOTATION(PropertyPropagatePolicy, N_("All"),
+                                  N_("Program"), N_("No"));
 
 FCITX_CONFIGURATION(
     HotkeyConfig,
