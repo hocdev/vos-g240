@@ -824,7 +824,7 @@ msgstr "Đặt lại trạng thái khi nhận tiêu điểm"
 
 #: src/lib/fcitx/globalconfig.cpp:201
 msgid "Share Input State"
-msgstr "Chia Sẻ Trạng Thái Nhập"
+msgstr "Chia sẻ trạng thái nhập"
 
 #: src/lib/fcitx/globalconfig.cpp:205
 msgid "Show preedit in application"
@@ -832,11 +832,11 @@ msgstr "Hiện văn bản đang soạn trong ứng dụng"
 
 #: src/lib/fcitx/globalconfig.cpp:209
 msgid "Show Input Method Information when switch input method"
-msgstr "Hiển thị thông tin Kiểu Gõ khi chuyển đổi Kiểu Gõ"
+msgstr "Hiện kiểu gõ khi chuyển đổi kiểu gõ"
 
 #: src/lib/fcitx/globalconfig.cpp:212
 msgid "Show Input Method Information when changing focus"
-msgstr "Hiển thị thông tin Kiểu Gõ khi thay đổi tiêu điểm"
+msgstr "Hiện kiểu gõ khi thay đổi tiêu điểm"
 
 #: src/lib/fcitx/globalconfig.cpp:215
 msgid "Show compact input method information"

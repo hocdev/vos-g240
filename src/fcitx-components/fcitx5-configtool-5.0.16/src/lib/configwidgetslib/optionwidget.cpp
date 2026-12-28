@@ -599,6 +599,9 @@ bool OptionWidget::execOptionDialog(QWidget *parent,
         dialogLayout->addWidget(configWidget);
     } else {
         QFormLayout *subLayout = new QFormLayout;
+        // VOS: label on its own row above the input field.
+        subLayout->setRowWrapPolicy(QFormLayout::WrapAllRows);
+        subLayout->setLabelAlignment(Qt::AlignLeft);
         dialogLayout->addLayout(subLayout);
         optionWidget =
             addWidget(subLayout, option, QString("Value"), dialog.data());

@@ -24,8 +24,10 @@ namespace fcitx {
 
 namespace impl {
 
-FCITX_CONFIG_ENUM_I18N_ANNOTATION(PropertyPropagatePolicy, N_("All"),
-                                  N_("Program"), N_("No"));
+FCITX_CONFIG_ENUM_I18N_ANNOTATION(PropertyPropagatePolicy,
+                                  N_("Chung cho mọi ứng dụng"),
+                                  N_("Theo từng ứng dụng"),
+                                  N_("Không ghi nhớ"));
 
 FCITX_CONFIGURATION(
     HotkeyConfig,
@@ -74,9 +76,10 @@ FCITX_CONFIGURATION(
                                  _("Activate input method by default")};
     OptionWithAnnotation<PropertyPropagatePolicy,
                          PropertyPropagatePolicyI18NAnnotation>
-        shareState{this, "ShareInputState", _("Share Input State"),
+        shareState{this, "ShareInputState",
+                   _("Ghi nhớ bộ gõ theo ứng dụng"),
                    isAndroid() ? PropertyPropagatePolicy::All
-                               : PropertyPropagatePolicy::No};
+                               : PropertyPropagatePolicy::Program};
     Option<bool> preeditEnabledByDefault{this, "PreeditEnabledByDefault",
                                          _("Show preedit in application"),
                                          true};
