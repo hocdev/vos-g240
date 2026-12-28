@@ -163,8 +163,9 @@ void ConfigWidget::setupWidget(QWidget *widget, const QString &type,
     }
 
     auto layout = new QFormLayout(widget);
-    // VOS: label on its own row above the input field.
-    layout->setRowWrapPolicy(QFormLayout::WrapAllRows);
+    // VOS: label beside a compact input field.
+    layout->setRowWrapPolicy(QFormLayout::DontWrapRows);
+    layout->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
     layout->setLabelAlignment(Qt::AlignLeft);
     const auto &options = desc_[type];
     for (auto &option : options) {

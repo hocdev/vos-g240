@@ -50,6 +50,7 @@ public:
         layout->setMargin(0);
 
         spinBox_ = new QSpinBox;
+        spinBox_->setMaximumWidth(120);
         spinBox_->setMaximum(INT_MAX);
         spinBox_->setMinimum(INT_MIN);
         if (option.properties().contains("IntMax")) {
@@ -339,6 +340,7 @@ public:
             comboBox_->setItemData(i, subConfigPath, subConfigPathRole);
             i++;
         }
+        comboBox_->setMaximumWidth(240);
         layout->addWidget(comboBox_);
         layout->addWidget(toolButton_);
         setLayout(layout);
@@ -599,8 +601,9 @@ bool OptionWidget::execOptionDialog(QWidget *parent,
         dialogLayout->addWidget(configWidget);
     } else {
         QFormLayout *subLayout = new QFormLayout;
-        // VOS: label on its own row above the input field.
-        subLayout->setRowWrapPolicy(QFormLayout::WrapAllRows);
+        // VOS: label beside a compact input field.
+        subLayout->setRowWrapPolicy(QFormLayout::DontWrapRows);
+        subLayout->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
         subLayout->setLabelAlignment(Qt::AlignLeft);
         dialogLayout->addLayout(subLayout);
         optionWidget =

@@ -46,7 +46,7 @@ FCITX_CONFIGURATION(
                             true};
     Option<bool> autoRestore{
         this, "AutoRestore",
-        _("Tự khôi phục từ không phải tiếng Việt (Telex/VNI)"), true};
+        _("Tự khôi phục phím với từ sai"), true};
     Option<int, IntConstrain> pageSize{
         this, "PageSize", _("Số ứng viên mỗi trang (Bính âm)"), 7,
         IntConstrain(3, 9)};
