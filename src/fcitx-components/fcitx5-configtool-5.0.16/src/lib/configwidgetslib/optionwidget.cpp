@@ -50,7 +50,7 @@ public:
         layout->setMargin(0);
 
         spinBox_ = new QSpinBox;
-        spinBox_->setMaximumWidth(120);
+        spinBox_->setFixedWidth(180);
         spinBox_->setMaximum(INT_MAX);
         spinBox_->setMinimum(INT_MIN);
         if (option.properties().contains("IntMax")) {
@@ -340,7 +340,7 @@ public:
             comboBox_->setItemData(i, subConfigPath, subConfigPathRole);
             i++;
         }
-        comboBox_->setMaximumWidth(240);
+        comboBox_->setFixedWidth(180);
         layout->addWidget(comboBox_);
         layout->addWidget(toolButton_);
         setLayout(layout);
@@ -553,7 +553,8 @@ OptionWidget *OptionWidget::addWidget(QFormLayout *layout,
         layout->addRow(QString(_("%1:")).arg(option.description()), widget);
     } else if (option.type() == "Boolean") {
         widget = new BooleanOptionWidget(option, path, parent);
-        layout->addRow("", widget);
+        // VOS: span both columns so checkboxes align with the labels.
+        layout->addRow(widget);
     } else if (option.type() == "Key") {
         widget = new KeyOptionWidget(option, path, parent);
         layout->addRow(QString(_("%1:")).arg(option.description()), widget);
