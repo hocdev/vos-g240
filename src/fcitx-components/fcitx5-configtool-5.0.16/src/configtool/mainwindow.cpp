@@ -37,7 +37,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     setupUi(this);
     // VOS: narrower window, just wide enough for the content.
-    resize(620, 640);
+    resize(622, 640);
     setMinimumWidth(560);
 
     qApp->setStyleSheet(QString::fromUtf8(R"(
@@ -201,6 +201,12 @@ MainWindow::MainWindow(QWidget *parent)
         QComboBox QAbstractItemView::item:selected {
             background-color: #deeffc;
             color: #152638;
+            border: none;
+            outline: none;
+        }
+        QComboBox QAbstractItemView::item:focus {
+            border: none;
+            outline: none;
         }
         QTreeView, QListView {
             background-color: #ffffff;

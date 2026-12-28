@@ -537,9 +537,18 @@ OptionWidget *OptionWidget::addWidget(QFormLayout *layout,
                                       const fcitx::FcitxQtConfigOption &option,
                                       const QString &path, QWidget *parent) {
     OptionWidget *widget = nullptr;
+    // VOS: push the input to the right edge of the form.
+    auto addLabeledRow = [&layout, &option](OptionWidget *w) {
+        auto *wrapper = new QWidget;
+        auto *wrapperLayout = new QHBoxLayout(wrapper);
+        wrapperLayout->setContentsMargins(0, 0, 0, 0);
+        wrapperLayout->addStretch();
+        wrapperLayout->addWidget(w);
+        layout->addRow(QString(_("%1:")).arg(option.description()), wrapper);
+    };
     if (option.type() == "Integer") {
         widget = new IntegerOptionWidget(option, path, parent);
-        layout->addRow(QString(_("%1:")).arg(option.description()), widget);
+        addLabeledRow(widget);
     } else if (option.type() == "String") {
         const auto isFont = readBool(option.properties(), "Font");
         const auto isEnum = readBool(option.properties(), "IsEnum");
@@ -550,29 +559,29 @@ OptionWidget *OptionWidget::addWidget(QFormLayout *layout,
         } else {
             widget = new StringOptionWidget(option, path, parent);
         }
-        layout->addRow(QString(_("%1:")).arg(option.description()), widget);
+        addLabeledRow(widget);
     } else if (option.type() == "Boolean") {
         widget = new BooleanOptionWidget(option, path, parent);
         // VOS: span both columns so checkboxes align with the labels.
         layout->addRow(widget);
     } else if (option.type() == "Key") {
         widget = new KeyOptionWidget(option, path, parent);
-        layout->addRow(QString(_("%1:")).arg(option.description()), widget);
+        addLabeledRow(widget);
     } else if (option.type() == "List|Key") {
         widget = new KeyListOptionWidget(option, path, parent);
-        layout->addRow(QString(_("%1:")).arg(option.description()), widget);
+        addLabeledRow(widget);
     } else if (option.type() == "Enum") {
         widget = new EnumOptionWidget(option, path, parent);
-        layout->addRow(QString(_("%1:")).arg(option.description()), widget);
+        addLabeledRow(widget);
     } else if (option.type() == "Color") {
         widget = new ColorOptionWidget(option, path, parent);
-        layout->addRow(QString(_("%1:")).arg(option.description()), widget);
+        addLabeledRow(widget);
     } else if (option.type().startsWith("List|")) {
         widget = new ListOptionWidget(option, path, parent);
-        layout->addRow(QString(_("%1:")).arg(option.description()), widget);
+        addLabeledRow(widget);
     } else if (option.type() == "External") {
         widget = new ExternalOptionWidget(option, path, parent);
-        layout->addRow(QString(_("%1:")).arg(option.description()), widget);
+        addLabeledRow(widget);
     }
     if (widget) {
         if (option.properties().contains("Tooltip")) {
