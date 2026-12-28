@@ -941,18 +941,18 @@ nemo_desktop_manager_get_margins (NemoDesktopManager *manager,
     }
 
     if (*left == 0) {
-        *left += 42;
+        *left += 8;
     }
 
     if (*right == 0) {
-        *right += 42;
+        *right += 8;
     }
 
     if (*top == 0) {
-        *top += 24;
+        *top += 10;
     }
 
-    *bottom += 24;
+    *bottom += 12;
 }
 
 GtkWindow *
