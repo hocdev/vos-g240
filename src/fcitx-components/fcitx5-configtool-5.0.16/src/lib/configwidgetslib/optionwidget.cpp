@@ -613,7 +613,7 @@ bool OptionWidget::execOptionDialog(QWidget *parent,
         QFormLayout *subLayout = new QFormLayout;
         // VOS: label beside a compact input field.
         subLayout->setRowWrapPolicy(QFormLayout::DontWrapRows);
-        subLayout->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+        subLayout->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
         subLayout->setLabelAlignment(Qt::AlignLeft);
         dialogLayout->addLayout(subLayout);
         optionWidget =
