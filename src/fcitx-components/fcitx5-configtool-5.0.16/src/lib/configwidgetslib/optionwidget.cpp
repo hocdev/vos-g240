@@ -25,7 +25,9 @@
 #include <QFileInfo>
 #include <QFormLayout>
 #include <QLineEdit>
+#include <QPainter>
 #include <QPointer>
+#include <QStyledItemDelegate>
 #include <QProcess>
 #include <QPushButton>
 #include <QSpinBox>
@@ -313,6 +315,44 @@ private:
     fcitx::Key defaultValue_;
 };
 
+// VOS: draw combo drop-down items ourselves so the current item gets
+// a rounded light-blue highlight instead of the style's rectangular
+// focus outline, which stylesheet rules cannot remove.
+class VosComboItemDelegate : public QStyledItemDelegate {
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+
+    void paint(QPainter *painter, const QStyleOptionViewItem &option,
+               const QModelIndex &index) const override {
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        const QRect rect = option.rect.adjusted(2, 1, -2, -1);
+        if (option.state & QStyle::State_Selected) {
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(QColor("#deeffc"));
+            painter->drawRoundedRect(rect, 5, 5);
+        } else if (option.state & QStyle::State_MouseOver) {
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(QColor("#f4f9fe"));
+            painter->drawRoundedRect(rect, 5, 5);
+        }
+        painter->setPen(QColor("#152638"));
+        painter->setFont(option.font);
+        painter->drawText(rect.adjusted(8, 0, -8, 0),
+                          Qt::AlignVCenter | Qt::AlignLeft,
+                          index.data(Qt::DisplayRole).toString());
+        painter->restore();
+    }
+
+    QSize sizeHint(const QStyleOptionViewItem &option,
+                   const QModelIndex &index) const override {
+        QSize size = QStyledItemDelegate::sizeHint(option, index);
+        size.setHeight(qMax(size.height(), 30));
+        return size;
+    }
+};
+
+
 class EnumOptionWidget : public OptionWidget {
     Q_OBJECT
 public:
@@ -346,9 +386,47 @@ public:
         // VOS: no inner frame/focus rectangle in the drop-down list,
         // so it does not look like a second box inside the popup.
         if (auto *view = comboBox_->view()) {
+            view->setItemDelegate(new VosComboItemDelegate(view));
             view->setFrameShape(QFrame::NoFrame);
             view->setFocusPolicy(Qt::NoFocus);
             view->setAttribute(Qt::WA_MacShowFocusRect, false);
+            if (auto *vp = view->viewport()) {
+                vp->setAutoFillBackground(false);
+                vp->setStyleSheet(QStringLiteral("background: transparent;"));
+            }
+            // VOS: on X11, QComboBoxPrivateContainer (the top-level popup
+            // frame around view) renders unpainted corners and top/bottom
+            // margins as solid black unless WA_TranslucentBackground is
+            // enabled before the native window is created.
+            if (auto *container = view->parentWidget()) {
+                container->setProperty("vosPopupStyled", true);
+                container->setWindowFlags(container->windowFlags() |
+                                          Qt::FramelessWindowHint |
+                                          Qt::NoDropShadowWindowHint);
+                container->setAttribute(Qt::WA_TranslucentBackground, true);
+                container->setAutoFillBackground(false);
+                container->setStyleSheet(QStringLiteral(
+                    "QFrame { background: transparent; border: none; }"));
+                if (auto *containerLayout = container->layout()) {
+                    containerLayout->setContentsMargins(0, 0, 0, 0);
+                    containerLayout->setSpacing(0);
+                }
+            }
+            // VOS: the popup is its own top-level window, so the
+            // application stylesheet's QComboBox descendant rules do
+            // not reach it. Style the list directly instead.
+            view->setStyleSheet(QStringLiteral(
+                "QAbstractItemView { background-color: #ffffff;"
+                " color: #152638; border: 1px solid #cbddeb;"
+                " border-radius: 8px; outline: 0; padding: 4px; }"
+                "QAbstractItemView::item { padding: 5px 8px;"
+                " margin: 1px 2px; border: none; border-radius: 5px;"
+                " min-height: 22px; }"
+                "QAbstractItemView::item:hover {"
+                " background-color: #f4f9fe; }"
+                "QAbstractItemView::item:selected {"
+                " background-color: #deeffc; color: #152638;"
+                " border: none; outline: none; }"));
         }
         layout->addWidget(comboBox_);
         layout->addWidget(toolButton_);

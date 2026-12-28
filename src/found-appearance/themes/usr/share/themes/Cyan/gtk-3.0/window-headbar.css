@@ -3,17 +3,25 @@ headerbar
 {
     box-shadow: none;
     background: alpha(@wm_bg_a, 1.0);
+    border-bottom: 1px solid @borders;
 }
 
 headerbar:backdrop
 {
     background: alpha(shade(@wm_bg_b, 0.99), 1.0);
+    border-bottom: 1px solid @unfocused_borders;
 }
 
 decoration
 {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
+    border-radius: 14px;
+}
+
+.maximized decoration,
+.tiled decoration,
+.fullscreen decoration
+{
+    border-radius: 0;
 }
 
 headerbar.default-decoration
@@ -21,11 +29,21 @@ headerbar.default-decoration
     min-height: 38px;
     padding: 6px 8px;
     background: alpha(@wm_bg_a, 1.0);
+    border-bottom: 1px solid @borders;
+    border-radius: 14px 14px 0 0;
 }
 
 headerbar.default-decoration:backdrop
 {
     background: alpha(shade(@wm_bg_b, 0.99), 1.0);
+    border-bottom: 1px solid @unfocused_borders;
+}
+
+.maximized headerbar.default-decoration,
+.tiled headerbar.default-decoration,
+.fullscreen headerbar.default-decoration
+{
+    border-radius: 0;
 }
 
 .titlebar

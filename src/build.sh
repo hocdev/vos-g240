@@ -4,6 +4,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_ROOT="$SCRIPT_DIR"
 OUT_DIR="${1:-$SCRIPT_DIR/../custom-debs}"
+# Optional package names after the output dir build only those packages
+# (plus the stage-1 base libraries they need, kept out of the output).
+# "fcitx5" selects the fcitx5 build at the end. No names = build all.
+SELECTED=("${@:2}")
 
 source "$SCRIPT_DIR/lib-build.sh"
 
@@ -47,6 +51,10 @@ for pkg in "${!PKG_DIR[@]}"; do
   [[ -n ${scheduled[$pkg]:-} ]] || { echo "Package missing from build order: $pkg" >&2; exit 1; }
 done
 [[ ${1:-} != --list ]] || exit 0
+for pkg in "${SELECTED[@]}"; do
+  [[ $pkg == fcitx5 || -n ${scheduled[$pkg]:-} ]] || {
+    echo "Unknown package: $pkg" >&2; exit 1; }
+done
 source "$SCRIPT_DIR/branding.env"
 mkdir -p "$OUT_DIR"
 
@@ -58,7 +66,8 @@ declare -rA PKG_MAKE_OUTPUT=(
 
 build_pkg_archive() (
   local name="$1"
-  local out_deb="$OUT_DIR/${PKG_DEB[$name]}"
+  local out_dir="${2:-$OUT_DIR}"
+  local out_deb="$out_dir/${PKG_DEB[$name]}"
   local src_dir="${PKG_DIR[$name]}"
   local stage
   stage=$(mktemp -d)
@@ -270,16 +279,42 @@ dep_stage=$(mktemp -d)
 trap 'rm -rf -- "$dep_stage"' EXIT
 nemo_extension="$dep_stage/libnemo-extension.so.1.4.0"
 build_cpp "$dep_stage/finalize-stage" "$SRC_ROOT/finalize-stage.cpp"
+# Selective builds keep the base libraries in the temp stage only, so
+# the output folder holds exactly the packages that were asked for.
+base_out="$OUT_DIR"
+if ((${#SELECTED[@]})); then
+  base_out="$dep_stage/base-debs"
+  mkdir -p "$base_out"
+fi
 for pkg in "${BASE_PACKAGES[@]}"; do
-  build_pkg_archive "$pkg"
-  dpkg-deb -x "$OUT_DIR/${PKG_DEB[$pkg]}" "$dep_stage/$pkg"
+  build_pkg_archive "$pkg" "$base_out"
+  dpkg-deb -x "$base_out/${PKG_DEB[$pkg]}" "$dep_stage/$pkg"
 done
 mutter_libdir="$dep_stage/libmutter-6-0/usr/lib/x86_64-linux-gnu"
 found_desktop_libdir="$dep_stage/libfound-desktop-4/usr/lib/x86_64-linux-gnu"
 found_gtk_libdir="$dep_stage/libfound-gtk3/usr/lib/x86_64-linux-gnu"
 
-for pkg in "${PACKAGES[@]}"; do
-  build_pkg_archive "$pkg"
-done
+build_fcitx5=1
+if ((${#SELECTED[@]})); then
+  build_fcitx5=0
+  declare -A want=()
+  for pkg in "${SELECTED[@]}"; do
+    if [[ $pkg == fcitx5 ]]; then
+      build_fcitx5=1
+    else
+      want[$pkg]=1
+    fi
+  done
+  # Keep the explicit build order, whatever order was requested.
+  for pkg in "${PACKAGES[@]}"; do
+    [[ -n ${want[$pkg]:-} ]] && build_pkg_archive "$pkg"
+  done
+else
+  for pkg in "${PACKAGES[@]}"; do
+    build_pkg_archive "$pkg"
+  done
+fi
 
-bash "$SRC_ROOT/build-fcitx5.sh" "$OUT_DIR" "$dep_stage/finalize-stage"
+if (( build_fcitx5 )); then
+  bash "$SRC_ROOT/build-fcitx5.sh" "$OUT_DIR" "$dep_stage/finalize-stage"
+fi

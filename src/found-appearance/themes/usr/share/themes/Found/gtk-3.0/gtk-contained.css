@@ -580,9 +580,9 @@ searchbar > revealer > box { margin: -6px; padding: 6px; }
 .inline-toolbar:backdrop, searchbar > revealer > box:backdrop, .location-bar:backdrop { border-color: #cfcfcf; background-color: #e7e7e7; box-shadow: none; transition: 200ms ease-out; }
 
 /*************** Header bars * */
-.titlebar:not(headerbar), headerbar { padding: 0 6px; min-height: 46px; border-width: 0 0 1px; border-style: solid; border-color: #b7b7b7; border-radius: 0; background: #dbdbdb linear-gradient(to top, #d5d5d5, #dddddd); box-shadow: inset 0 1px rgba(255, 255, 255, 0.8); /* Darken switchbuttons for headerbars. issue #1588 */ /* hide the close button separator */ }
+.titlebar:not(headerbar), headerbar { padding: 0 6px; min-height: 46px; border-width: 0 0 1px; border-style: solid; border-color: #cbddeb; border-radius: 0; background: #f4f9fe; box-shadow: none; /* Darken switchbuttons for headerbars. issue #1588 */ /* hide the close button separator */ }
 
-.titlebar:backdrop:not(headerbar), headerbar:backdrop { border-color: #cfcfcf; background-color: #f4f4f4; background-image: none; box-shadow: inset 0 1px rgba(255, 255, 255, 0.8); transition: 200ms ease-out; }
+.titlebar:backdrop:not(headerbar), headerbar:backdrop { border-color: #dce8f2; background-color: #f4f9fe; background-image: none; box-shadow: none; transition: 200ms ease-out; }
 
 .titlebar:not(headerbar) .title, headerbar .title { padding-left: 12px; padding-right: 12px; font-weight: bold; }
 
@@ -769,9 +769,9 @@ treeview.view .cell.first-column, treeview.view:selected .cell.first-column { bo
 treeview.view .cell.last-column, treeview.view:selected .cell.last-column { border-top-right-radius: 5px; border-bottom-right-radius: 5px; }
 
 /********* Menus * */
-menubar, .menubar { -GtkWidget-window-dragging: true; padding: 0px; box-shadow: inset 0 -1px rgba(0, 0, 0, 0.1); }
+menubar, .menubar { -GtkWidget-window-dragging: true; padding: 0px; background-color: #f4f9fe; box-shadow: inset 0 -1px #cbddeb; }
 
-menubar:backdrop, .menubar:backdrop { background-color: #f4f4f4; }
+menubar:backdrop, .menubar:backdrop { background-color: #f4f9fe; }
 
 menubar > menuitem, .menubar > menuitem { min-height: 16px; padding: 4px 8px; }
 
@@ -1547,7 +1547,7 @@ scrolledwindow junction:dir(rtl) { border-image-slice: 0 1 0 0; }
 
 scrolledwindow junction:backdrop { border-image-source: linear-gradient(to bottom, #cfcfcf 1px, transparent 1px); background-color: #ececec; transition: 200ms ease-out; }
 
-separator { background: rgba(0, 0, 0, 0.1); min-width: 1px; min-height: 1px; }
+separator { background: #cbddeb; min-width: 1px; min-height: 1px; }
 
 /********* Lists * */
 list { color: black; background-color: #ffffff; border-color: #c6c6c6; padding: 4px; }
@@ -1665,9 +1665,9 @@ stacksidebar row > label { padding-left: 6px; padding-right: 6px; }
 
 stacksidebar row.needs-attention > label { background-size: 6px 6px, 0 0; }
 
-separator.sidebar { background-color: #c6c6c6; }
+separator.sidebar { background-color: #cbddeb; }
 
-separator.sidebar:backdrop { background-color: #cfcfcf; }
+separator.sidebar:backdrop { background-color: #dce8f2; }
 
 separator.sidebar.selection-mode, .selection-mode separator.sidebar { background-color: #15539e; }
 
@@ -1864,17 +1864,17 @@ colorchooser .popover.osd { border-radius: 5px; }
 .scale-popup button:hover { background-color: rgba(46, 52, 54, 0.1); border-radius: 5px; }
 
 /********************** Window Decorations * */
-decoration { border-radius: 0; border-width: 0px; box-shadow: 0 3px 9px 1px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.23); margin: 10px; }
+decoration { border-radius: 14px; border-width: 0px; box-shadow: 0 3px 10px rgba(21, 38, 56, 0.28), 0 0 0 1px #8ca9c1; margin: 10px; }
 
-decoration:backdrop { box-shadow: 0 3px 9px 1px transparent, 0 2px 6px 2px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.18); transition: 200ms ease-out; }
+decoration:backdrop { box-shadow: 0 3px 10px transparent, 0 2px 6px 2px rgba(21, 38, 56, 0.16), 0 0 0 1px #aecbe1; transition: 200ms ease-out; }
 
 .maximized decoration, .fullscreen decoration, .tiled decoration, .tiled-top decoration, .tiled-right decoration, .tiled-bottom decoration, .tiled-left decoration { border-radius: 0; }
 
 .popup decoration { box-shadow: none; }
 
-.ssd decoration { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.23); }
+.ssd decoration { border-radius: 14px; box-shadow: 0 0 0 1px #8ca9c1; }
 
-.csd.popup decoration { border-radius: 5px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.13); }
+.csd.popup decoration { border-radius: 10px; box-shadow: 0 3px 10px rgba(21, 38, 56, 0.24), 0 0 0 1px #8ca9c1; }
 
 tooltip.csd decoration { border-radius: 5px; box-shadow: none; }
 
@@ -1982,58 +1982,58 @@ popover.emoji-completion .emoji:hover { background: white; }
 /* GTK NAMED COLORS ---------------- use responsibly! */
 /*
 widget text/foreground color */
-@define-color theme_fg_color #2e3436;
+@define-color theme_fg_color #152638;
 /*
 text color for entries, views and content in general */
-@define-color theme_text_color black;
+@define-color theme_text_color #152638;
 /*
 widget base background color */
-@define-color theme_bg_color #f4f4f4;
+@define-color theme_bg_color #f4f9fe;
 /*
 text widgets and the like base background color */
 @define-color theme_base_color #ffffff;
 /*
 base background color of selections */
-@define-color theme_selected_bg_color #3584e4;
+@define-color theme_selected_bg_color #007aff;
 /*
 text/foreground color of selections */
 @define-color theme_selected_fg_color #ffffff;
 /*
 base background color of insensitive widgets */
-@define-color insensitive_bg_color #f8f8f8;
+@define-color insensitive_bg_color #f4f9fe;
 /*
 text foreground color of insensitive widgets */
-@define-color insensitive_fg_color #919495;
+@define-color insensitive_fg_color #52677a;
 /*
 insensitive text widgets and the like base background color */
 @define-color insensitive_base_color #ffffff;
 /*
 widget text/foreground color on backdrop windows */
-@define-color theme_unfocused_fg_color #919495;
+@define-color theme_unfocused_fg_color #52677a;
 /*
 text color for entries, views and content in general on backdrop windows */
-@define-color theme_unfocused_text_color black;
+@define-color theme_unfocused_text_color #152638;
 /*
 widget base background color on backdrop windows */
-@define-color theme_unfocused_bg_color #f4f4f4;
+@define-color theme_unfocused_bg_color #f4f9fe;
 /*
 text widgets and the like base background color on backdrop windows */
-@define-color theme_unfocused_base_color #fcfcfc;
+@define-color theme_unfocused_base_color #ffffff;
 /*
 base background color of selections on backdrop windows */
-@define-color theme_unfocused_selected_bg_color #3584e4;
+@define-color theme_unfocused_selected_bg_color #007aff;
 /*
 text/foreground color of selections on backdrop windows */
 @define-color theme_unfocused_selected_fg_color #ffffff;
 /*
 insensitive color on backdrop windows*/
-@define-color unfocused_insensitive_color #cecece;
+@define-color unfocused_insensitive_color #aecbe1;
 /*
 widgets main borders color */
-@define-color borders #c6c6c6;
+@define-color borders #cbddeb;
 /*
 widgets main borders color on backdrop windows */
-@define-color unfocused_borders #cfcfcf;
+@define-color unfocused_borders #dce8f2;
 /*
 these are pretty self explicative */
 @define-color warning_color #f57900;
@@ -2043,19 +2043,19 @@ these are pretty self explicative */
 /*
 these colors are exported for the window manager and shouldn't be used in applications,
 read if you used those and something break with a version upgrade you're on your own... */
-@define-color wm_title shade(#2e3436, 1.1);
-@define-color wm_unfocused_title #919495;
+@define-color wm_title #152638;
+@define-color wm_unfocused_title #52677a;
 @define-color wm_highlight rgba(255, 255, 255, 0.8);
 @define-color wm_borders_edge rgba(255, 255, 255, 0.8);
-@define-color wm_bg_a shade(#f4f4f4, 1.2);
-@define-color wm_bg_b #f4f4f4;
-@define-color wm_shadow alpha(black, 0.35);
-@define-color wm_border alpha(black, 0.18);
-@define-color wm_button_hover_color_a shade(#f4f4f4, 0.94);
-@define-color wm_button_hover_color_b #f4f4f4;
-@define-color wm_button_active_color_a shade(#f4f4f4, 0.81);
-@define-color wm_button_active_color_b shade(#f4f4f4, 0.89);
-@define-color wm_button_active_color_c shade(#f4f4f4, 0.9);
+@define-color wm_bg_a #f4f9fe;
+@define-color wm_bg_b #f4f9fe;
+@define-color wm_shadow rgba(21, 38, 56, 0.28);
+@define-color wm_border #8ca9c1;
+@define-color wm_button_hover_color_a #deeffc;
+@define-color wm_button_hover_color_b #deeffc;
+@define-color wm_button_active_color_a #c2dff4;
+@define-color wm_button_active_color_b #d8e9f8;
+@define-color wm_button_active_color_c #deeffc;
 /* content view background such as thumbnails view in Photos or Boxes */
 @define-color content_view_bg #ffffff;
 /* Very contrasty background for text views (@theme_text_color foreground) */

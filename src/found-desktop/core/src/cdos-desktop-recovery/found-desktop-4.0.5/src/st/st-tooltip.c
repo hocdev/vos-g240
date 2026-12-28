@@ -265,7 +265,9 @@ st_tooltip_update_position (StTooltip *tooltip)
   st_widget_ensure_style ((StWidget *) tooltip);
 
   /* find out the tooltip's size */
-  clutter_actor_get_size ((ClutterActor*) tooltip, &tooltip_w, &tooltip_h);
+  clutter_actor_get_preferred_size ((ClutterActor*) tooltip, NULL, NULL, &tooltip_w, &tooltip_h);
+  if (tooltip_w <= 0 || tooltip_h <= 0)
+    clutter_actor_get_size ((ClutterActor*) tooltip, &tooltip_w, &tooltip_h);
 
   /* attempt to place the tooltip */
   gfloat source_x, source_y, source_w, source_h;
@@ -281,8 +283,32 @@ st_tooltip_update_position (StTooltip *tooltip)
 
   st_tooltip_constrain (tooltip, &geometry, &adjusted_geometry);
 
-  tooltip_x = adjusted_geometry.origin.x;
-  tooltip_y = adjusted_geometry.origin.y;
+  {
+    ClutterActor *stage = clutter_actor_get_stage ((ClutterActor*) tooltip);
+    if (stage)
+      {
+        gfloat stage_w, stage_h;
+        const gfloat edge_margin = 4.0f;
+        clutter_actor_get_size (stage, &stage_w, &stage_h);
+        if (stage_w > 0)
+          {
+            if (adjusted_geometry.origin.x + adjusted_geometry.size.width > stage_w - edge_margin)
+              adjusted_geometry.origin.x = stage_w - adjusted_geometry.size.width - edge_margin;
+            if (adjusted_geometry.origin.x < edge_margin)
+              adjusted_geometry.origin.x = edge_margin;
+          }
+        if (stage_h > 0)
+          {
+            if (adjusted_geometry.origin.y + adjusted_geometry.size.height > stage_h - edge_margin)
+              adjusted_geometry.origin.y = source_y - adjusted_geometry.size.height - edge_margin;
+            if (adjusted_geometry.origin.y < edge_margin)
+              adjusted_geometry.origin.y = edge_margin;
+          }
+      }
+  }
+
+  tooltip_x = floor (adjusted_geometry.origin.x);
+  tooltip_y = floor (adjusted_geometry.origin.y);
 
   /* FIXME */
   G_GNUC_BEGIN_IGNORE_DEPRECATIONS

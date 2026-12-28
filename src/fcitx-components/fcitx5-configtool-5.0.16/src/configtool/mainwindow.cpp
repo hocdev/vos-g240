@@ -7,10 +7,14 @@
 #include "mainwindow.h"
 #include "logging.h"
 #include "verticalscrollarea.h"
+#include <QAbstractItemView>
+#include <QComboBox>
+#include <QEvent>
 #include <QGroupBox>
 #include <QKeyEvent>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScreen>
 #include <QSessionManager>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -18,6 +22,70 @@
 
 namespace fcitx {
 namespace kcm {
+
+namespace {
+
+// VOS: make every QComboBox popup container translucent on X11 before it
+// creates its native window so rounded popup lists never show black
+// top/bottom bars or black corners.
+class VosComboPopupFilter : public QObject {
+public:
+    using QObject::QObject;
+
+    bool eventFilter(QObject *watched, QEvent *event) override {
+        if (event->type() == QEvent::Polish) {
+            if (auto *w = qobject_cast<QWidget *>(watched)) {
+                if (w->inherits("QComboBoxPrivateContainer") &&
+                    !w->property("vosPopupStyled").toBool()) {
+                    w->setProperty("vosPopupStyled", true);
+                    w->setWindowFlags(w->windowFlags() |
+                                      Qt::FramelessWindowHint |
+                                      Qt::NoDropShadowWindowHint);
+                    w->setAttribute(Qt::WA_TranslucentBackground, true);
+                    w->setAutoFillBackground(false);
+                    w->setStyleSheet(QStringLiteral(
+                        "QFrame { background: transparent; border: none; }"));
+                    if (auto *l = w->layout()) {
+                        l->setContentsMargins(0, 0, 0, 0);
+                        l->setSpacing(0);
+                    }
+                    if (auto *view = w->findChild<QAbstractItemView *>()) {
+                        if (auto *vp = view->viewport()) {
+                            vp->setAutoFillBackground(false);
+                            vp->setStyleSheet(
+                                QStringLiteral("background: transparent;"));
+                        }
+                    }
+                }
+            }
+        } else if (event->type() == QEvent::Show) {
+            if (auto *w = qobject_cast<QWidget *>(watched)) {
+                if (w->inherits("QComboBoxPrivateContainer")) {
+                    if (auto *combo =
+                            qobject_cast<QComboBox *>(w->parentWidget())) {
+                        const QPoint comboTopLeft =
+                            combo->mapToGlobal(QPoint(0, 0));
+                        const int comboBottom =
+                            comboTopLeft.y() + combo->height();
+                        int targetY = comboBottom + 1;
+                        if (auto *screen = combo->screen()) {
+                            const QRect avail = screen->availableGeometry();
+                            if (targetY + w->height() > avail.bottom() &&
+                                comboTopLeft.y() - 1 - w->height() >=
+                                    avail.top()) {
+                                targetY = comboTopLeft.y() - w->height() - 1;
+                            }
+                        }
+                        w->move(comboTopLeft.x(), targetY);
+                    }
+                }
+            }
+        }
+        return QObject::eventFilter(watched, event);
+    }
+};
+
+} // namespace
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), dbus_(new DBusProvider(this)),
@@ -128,6 +196,9 @@ MainWindow::MainWindow(QWidget *parent)
             color: #8da2b5;
             border-color: #dce8f2;
         }
+        QComboBox {
+            combobox-popup: 0;
+        }
         QComboBox, QLineEdit, QSpinBox {
             background-color: #ffffff;
             color: #152638;
@@ -181,9 +252,9 @@ MainWindow::MainWindow(QWidget *parent)
         QComboBox QAbstractItemView {
             background-color: #ffffff;
             color: #152638;
-            border: none;
-            border-radius: 6px;
-            padding: 3px;
+            border: 1px solid #cbddeb;
+            border-radius: 8px;
+            padding: 4px;
             selection-background-color: #deeffc;
             selection-color: #152638;
             outline: 0;
@@ -256,6 +327,8 @@ MainWindow::MainWindow(QWidget *parent)
             height: 0px;
         }
     )"));
+
+    qApp->installEventFilter(new VosComboPopupFilter(this));
 
     connect(impage_, &IMPage::changed, this, [this]() {
         qCDebug(KCM_FCITX5) << "IMPage changed";

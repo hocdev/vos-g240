@@ -207,10 +207,16 @@ st_tooltip_show (ClutterActor *actor)
   if (source && stage)
     {
       float x, y, source_width, source_height, width, height;
+      float stage_width, stage_height;
+      const float edge_margin = 4.0f;
+
       st_widget_ensure_style (ST_WIDGET (actor));
-      clutter_actor_get_size (actor, &width, &height);
+      clutter_actor_get_preferred_size (actor, NULL, NULL, &width, &height);
+      if (width <= 0.0f || height <= 0.0f)
+        clutter_actor_get_size (actor, &width, &height);
       clutter_actor_get_transformed_position (source, &x, &y);
       clutter_actor_get_transformed_size (source, &source_width, &source_height);
+      clutter_actor_get_size (stage, &stage_width, &stage_height);
 
       graphene_rect_t bounds = GRAPHENE_RECT_INIT (
         (int) (x + (source_width - width) * 0.5f), (int) (y + source_height),
@@ -220,7 +226,23 @@ st_tooltip_show (ClutterActor *actor)
       if (constraint)
         constraint->constrain (tooltip, &bounds, &adjusted, constraint->data);
 
-      clutter_actor_set_anchor_point (actor, -adjusted.origin.x, -adjusted.origin.y);
+      if (stage_width > 0.0f)
+        {
+          if (adjusted.origin.x + adjusted.size.width > stage_width - edge_margin)
+            adjusted.origin.x = stage_width - adjusted.size.width - edge_margin;
+          if (adjusted.origin.x < edge_margin)
+            adjusted.origin.x = edge_margin;
+        }
+
+      if (stage_height > 0.0f)
+        {
+          if (adjusted.origin.y + adjusted.size.height > stage_height - edge_margin)
+            adjusted.origin.y = y - adjusted.size.height - edge_margin;
+          if (adjusted.origin.y < edge_margin)
+            adjusted.origin.y = edge_margin;
+        }
+
+      clutter_actor_set_anchor_point (actor, -floorf (adjusted.origin.x), -floorf (adjusted.origin.y));
     }
 
   CLUTTER_ACTOR_CLASS (st_tooltip_parent_class)->show (actor);
