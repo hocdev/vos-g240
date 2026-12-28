@@ -6,7 +6,7 @@
     <item>cdos-picturebrowser.desktop</item>
     <item>rhythmbox.desktop</item>
     <item>smplayer.desktop</item>
-    <item>cdos-browser2.desktop</item>
+    <item>vos-browser.desktop</item>
   </group>
   <group name="1" section="2">
     <label translatable="yes">Work &amp; assistance</label>

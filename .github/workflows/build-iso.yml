@@ -378,6 +378,7 @@ jobs:
               vos-plymouth-theme \
               vos-installer \
               vos-appstore \
+              vos-browser \
               xfce4-screenshooter \
               vos-drawing \
               file-roller \
@@ -413,8 +414,8 @@ jobs:
               gnome-control-center-data-
             apt-get check
 
-            # Kiểm tra đảm bảo không thiếu thư viện .so runtime nào cho found-desktop và found-control-center
-            for bin in /usr/bin/found-control-center /usr/bin/cdos-desktop /usr/lib/x86_64-linux-gnu/found-desktop/libcdos-desktop.so; do
+            # Kiểm tra đảm bảo không thiếu thư viện .so runtime nào cho found-desktop, found-control-center và vos-browser
+            for bin in /usr/bin/found-control-center /usr/bin/cdos-desktop /usr/lib/x86_64-linux-gnu/found-desktop/libcdos-desktop.so /opt/vos-browser/vos-browser; do
               test -f \"\$bin\"
               libs=\$(ldd \"\$bin\")
               if grep -q 'not found' <<< \"\$libs\"; then
@@ -476,12 +477,14 @@ jobs:
 
           # Kiểm tra trong chroot khi /dev, /proc và /sys vẫn được gắn.
           sudo chroot work/chroot /bin/bash -euo pipefail <<'CHECK_VOS'
-          for pkg in vos-drawing vos-fontmanager vos-plymouth-theme found-backgrounds found-tools found-desktop vos-appstore nemo nemo-data; do
+          for pkg in vos-browser vos-drawing vos-fontmanager vos-plymouth-theme found-backgrounds found-tools found-desktop vos-appstore nemo nemo-data; do
             dpkg-query -W -f='${Status}\n' "$pkg" | grep -Fx 'install ok installed'
           done
-          for cmd in vos-drawing vos-fontmanager vos-launch-installer cdos-session-cdos cdos-session cdos-desktop; do
+          for cmd in vos-browser vos-drawing vos-fontmanager vos-launch-installer cdos-session-cdos cdos-session cdos-desktop; do
             command -v "$cmd"
           done
+          test -s /usr/share/applications/vos-browser.desktop
+          test -u /opt/vos-browser/vos-browser-sandbox
           test -x /usr/lib/cdos-session/cdos-session-binary
           test -x /usr/libexec/found-backgrounds
           test -s /usr/share/xsessions/cdos-xorg.desktop

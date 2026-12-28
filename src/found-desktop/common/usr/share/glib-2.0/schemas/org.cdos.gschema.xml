@@ -345,7 +345,7 @@
     </key>
 
     <key name="panel-launchers" type="as">
-      <default>[ 'nemo.desktop', 'vos-appstore.desktop', 'found-control-center.desktop']</default>
+      <default>[ 'nemo.desktop', 'vos-browser.desktop', 'vos-appstore.desktop', 'found-control-center.desktop']</default>
       <summary>Desktop files of the applications to put in the panel launchers applet</summary>
       <description>
         Cdos allows to show applications launchers on the panel.

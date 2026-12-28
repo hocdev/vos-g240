@@ -521,7 +521,7 @@ minimize_window (CdosBaseWM *cdos_wm, gpointer actor)
 
     gboolean is_skip = FALSE;
     const char *wm_class = meta_window_get_wm_class (window);
-    if (g_strcmp0 (wm_class, "Nw") == 0 || g_strcmp0 (wm_class, "Nfs-browser") == 0
+    if (g_strcmp0 (wm_class, "Nw") == 0 || g_strcmp0 (wm_class, "Vos-browser") == 0 || g_strcmp0 (wm_class, "Nfs-browser") == 0
         || g_strcmp0 (wm_class, "Cdos-browser2") == 0
         || g_strcmp0 (wm_class, "cdos-picturebrowser") == 0)
         is_skip = TRUE;
@@ -610,7 +610,7 @@ size_change_window (CdosBaseWM *cdos_wm,
 
     gboolean is_skip = FALSE;
     const char *wm_class = meta_window_get_wm_class (window);
-    if (g_strcmp0 (wm_class, "Nw") == 0 || g_strcmp0 (wm_class, "Nfs-browser") == 0
+    if (g_strcmp0 (wm_class, "Nw") == 0 || g_strcmp0 (wm_class, "Vos-browser") == 0 || g_strcmp0 (wm_class, "Nfs-browser") == 0
         || g_strcmp0 (wm_class, "Cdos-browser2") == 0
         || g_strcmp0 (wm_class, "cdos-picturebrowser") == 0
         || g_strcmp0 (wm_class, "smplayer") == 0)
@@ -781,7 +781,7 @@ map_window (CdosBaseWM *cdos_wm, gpointer actor)
 
     gboolean is_skip = FALSE;
     const char *wm_class = meta_window_get_wm_class (window);
-    if (g_strcmp0 (wm_class, "Nw") == 0 || g_strcmp0 (wm_class, "Nfs-browser") == 0
+    if (g_strcmp0 (wm_class, "Nw") == 0 || g_strcmp0 (wm_class, "Vos-browser") == 0 || g_strcmp0 (wm_class, "Nfs-browser") == 0
         || g_strcmp0 (wm_class, "Cdos-browser2") == 0
         || g_strcmp0 (wm_class, "cdos-picturebrowser") == 0)
         is_skip = TRUE;
