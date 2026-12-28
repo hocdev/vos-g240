@@ -17,7 +17,9 @@
 #include "varianthelper.h"
 #include <KColorButton>
 #include <QCheckBox>
+#include <QAbstractItemView>
 #include <QComboBox>
+#include <QFrame>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFileInfo>
@@ -341,6 +343,13 @@ public:
             i++;
         }
         comboBox_->setFixedWidth(180);
+        // VOS: no inner frame/focus rectangle in the drop-down list,
+        // so it does not look like a second box inside the popup.
+        if (auto *view = comboBox_->view()) {
+            view->setFrameShape(QFrame::NoFrame);
+            view->setFocusPolicy(Qt::NoFocus);
+            view->setAttribute(Qt::WA_MacShowFocusRect, false);
+        }
         layout->addWidget(comboBox_);
         layout->addWidget(toolButton_);
         setLayout(layout);

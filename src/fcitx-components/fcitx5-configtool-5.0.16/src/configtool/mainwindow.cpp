@@ -181,7 +181,7 @@ MainWindow::MainWindow(QWidget *parent)
         QComboBox QAbstractItemView {
             background-color: #ffffff;
             color: #152638;
-            border: 1px solid #8ca9c1;
+            border: none;
             border-radius: 6px;
             padding: 3px;
             selection-background-color: #deeffc;
