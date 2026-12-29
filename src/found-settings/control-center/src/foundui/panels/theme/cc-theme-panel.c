@@ -98,10 +98,34 @@ save_selected_theme (GtkComboBox *widget,
 }
 
 static void
+sync_gnome_color_scheme (GSettings   *gnome_settings,
+                         const gchar *theme_name)
+{
+  g_autoptr(GSettingsSchema) schema = NULL;
+  gboolean is_dark = (theme_name != NULL && g_str_equal (theme_name, "FoundDark"));
+
+  g_object_get (gnome_settings, "settings-schema", &schema, NULL);
+  if (schema != NULL && g_settings_schema_has_key (schema, GTK_THEME))
+    g_settings_set_string (gnome_settings, GTK_THEME, theme_name);
+  if (schema != NULL && g_settings_schema_has_key (schema, "color-scheme"))
+    g_settings_set_string (gnome_settings, "color-scheme",
+                           is_dark ? "prefer-dark" : "prefer-light");
+}
+
+static void
 gtk_theme_changed (GtkComboBox *widget,
                    CcThemePanel *self)
 {
+  GtkTreeIter iter;
+  g_autofree gchar *name = NULL;
+
   save_selected_theme (widget, self->settings, GTK_THEME);
+
+  if (gtk_combo_box_get_active_iter (widget, &iter))
+    {
+      gtk_tree_model_get (gtk_combo_box_get_model (widget), &iter, 1, &name, -1);
+      sync_gnome_color_scheme (self->gnome_settings, name);
+    }
 }
 
 static void
@@ -200,9 +224,17 @@ cc_theme_panel_finalize (GObject *object)
 static void
 theme_restore_default_settings (CcThemePanel *self)
 {
+  g_autoptr(GSettingsSchema) schema = NULL;
+
   g_settings_reset(self->settings, GTK_THEME);
   g_settings_reset(self->settings, ICON_THEME);
   g_settings_reset(self->gnome_settings, CURSOR_THEME);
+
+  g_object_get (self->gnome_settings, "settings-schema", &schema, NULL);
+  if (schema != NULL && g_settings_schema_has_key (schema, GTK_THEME))
+    g_settings_reset (self->gnome_settings, GTK_THEME);
+  if (schema != NULL && g_settings_schema_has_key (schema, "color-scheme"))
+    g_settings_reset (self->gnome_settings, "color-scheme");
 }
 
 static void

@@ -659,6 +659,7 @@ usr/share/themes/Found/gtk-3.0/assets/text-select-start-hover.png	../../../Cyan/
 usr/share/themes/Found/gtk-3.0/assets/text-select-start-hover@2.png	../../../Cyan/gtk-3.0/assets/text-select-start-hover@2.png
 usr/share/themes/Found/gtk-3.0/assets/text-select-start.png	../../../Cyan/gtk-3.0/assets/text-select-start.png
 usr/share/themes/Found/gtk-3.0/assets/text-select-start@2.png	../../../Cyan/gtk-3.0/assets/text-select-start@2.png
+usr/share/themes/Found/gtk-3.0/gtk-dark.css	../../Cyan/gtk-3.0/gtk.css
 usr/share/themes/Found/gtk-3.0/gtk.css	../../Cyan/gtk-3.0/gtk.css
 usr/share/themes/Found/gtk-3.0/window-headbar.css	../../Cyan/gtk-3.0/window-headbar.css
 usr/share/themes/FoundDark/gtk-3.0/assets/bullet-symbolic.svg	../../../Cyan/gtk-3.0/assets/bullet-symbolic.svg
@@ -788,6 +789,7 @@ usr/share/themes/FoundDark/gtk-3.0/assets/text-select-start-hover@2.png	../../..
 usr/share/themes/FoundDark/gtk-3.0/assets/text-select-start.png	../../../Cyan/gtk-3.0/assets/text-select-start.png
 usr/share/themes/FoundDark/gtk-3.0/assets/text-select-start@2.png	../../../Cyan/gtk-3.0/assets/text-select-start@2.png
 usr/share/themes/FoundDark/gtk-3.0/gtk-widgets.css	../../Cyan/gtk-3.0/gtk-widgets.css
+usr/share/themes/FoundDark/gtk-3.0/gtk-dark.css	../../Cyan/gtk-3.0/gtk.css
 usr/share/themes/FoundDark/gtk-3.0/gtk.css	../../Cyan/gtk-3.0/gtk.css
 usr/share/themes/FoundDark/gtk-3.0/window-headbar.css	../../Cyan/gtk-3.0/window-headbar.css
 usr/share/themes/Platycodon Grandiflorum/gtk-3.0/assets/bullet-symbolic.svg	../../../Cyan/gtk-3.0/assets/bullet-symbolic.svg
