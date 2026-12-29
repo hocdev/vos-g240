@@ -68,6 +68,66 @@ headerbar.default-decoration:backdrop
     border: none;
 }
 
+.titlebar .linked > button,
+.titlebar .linked > button.image-button,
+.titlebar .linked > button.popup,
+.titlebar .linked > button.toggle
+{
+    background-color: @theme_base_color;
+    background-image: none;
+    color: @theme_fg_color;
+    border: 1px solid @borders;
+    border-right-style: none;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+    padding: 4px 8px;
+    min-height: 26px;
+}
+
+.titlebar .linked > button:first-child,
+.titlebar .linked > button.image-button:first-child,
+.titlebar .linked > button.popup:first-child,
+.titlebar .linked > button.toggle:first-child
+{
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+}
+
+.titlebar .linked > button:last-child,
+.titlebar .linked > button.image-button:last-child,
+.titlebar .linked > button.popup:last-child,
+.titlebar .linked > button.toggle:last-child
+{
+    border-right-style: solid;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
+.titlebar .linked > button:only-child,
+.titlebar .linked > button.image-button:only-child,
+.titlebar .linked > button.popup:only-child,
+.titlebar .linked > button.toggle:only-child
+{
+    border-style: solid;
+    border-radius: 6px;
+}
+
+.titlebar .linked > button:hover,
+.titlebar .linked > button.image-button:hover,
+.titlebar .linked > button.popup:hover,
+.titlebar .linked > button.toggle:hover
+{
+    background-color: @wm_button_hover_color_a;
+}
+
+.titlebar .linked > button:active,
+.titlebar .linked > button:checked,
+.titlebar .linked > button.toggle:checked
+{
+    background-color: @wm_button_active_color_a;
+}
+
 headerbar button:not(.titlebutton),
 .titlebar button:not(.titlebutton)
 {
