@@ -42,6 +42,7 @@ label.success{
 @define-color vos_mica_surface transparent;
 @define-color vos_mica_header transparent;
 @define-color vos_mica_card rgba(255, 255, 255, 0.68);
+@define-color vos_mica_separator #cbddeb;
 
 window.csd.background:not(.popup):not(.osd):not(.nemo-desktop-window),
 window.csd.background:not(.popup):not(.osd):not(.nemo-desktop-window):backdrop,
@@ -73,7 +74,7 @@ messagedialog.csd headerbar:backdrop {
     background-color: transparent;
     background-image: none;
     color: #1b2c3d;
-    border-bottom: 1px solid rgba(25, 44, 64, 0.08);
+    border-bottom: 1px solid #cbddeb;
     box-shadow: none;
 }
 
@@ -93,7 +94,23 @@ window.csd:not(.nemo-window) notebook > header,
 window.csd:not(.nemo-window) notebook > header:backdrop {
     background-color: transparent;
     background-image: none;
-    border-color: rgba(25, 44, 64, 0.08);
+    border-color: #cbddeb;
+}
+
+/* Horizontal & vertical separators synced with Calendar (.calendar-h-separator: #cbddeb) */
+separator,
+separator:backdrop,
+list separator,
+list separator:backdrop,
+.sidebar separator,
+.sidebar separator:backdrop,
+menu separator,
+popover.background separator {
+    background-color: #cbddeb;
+    background-image: none;
+    color: #cbddeb;
+    min-width: 1px;
+    min-height: 1px;
 }
 
 window.csd:not(.nemo-window) .sidebar,

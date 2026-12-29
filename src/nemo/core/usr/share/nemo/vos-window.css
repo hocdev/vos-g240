@@ -116,7 +116,7 @@ window.nemo-window:not(.nemo-desktop-window) .nemo-inline-toolbar {
     background-color: transparent;
     background-image: none;
     border: none;
-    border-bottom: 1px solid rgba(25, 44, 64, 0.08);
+    border-bottom: 1px solid #cbddeb;
     padding: 4px 10px;
     margin: 0;
 }
@@ -417,7 +417,7 @@ window.nemo-window:not(.nemo-desktop-window) .statusbar {
     background-color: rgba(255, 255, 255, 0.68);
     background-image: none;
     color: #56687a;
-    border-top: 1px solid rgba(25, 44, 64, 0.06);
+    border-top: 1px solid #cbddeb;
     padding: 3px 10px;
 }
 
@@ -441,7 +441,7 @@ window.nemo-window:not(.nemo-desktop-window) .vos-home-recent viewport {
 }
 
 window.nemo-window:not(.nemo-desktop-window) .vos-home-recent {
-    border-top: 1px solid rgba(25, 44, 64, 0.08);
+    border-top: 1px solid #cbddeb;
     padding: 10px 18px 10px 18px;
 }
 

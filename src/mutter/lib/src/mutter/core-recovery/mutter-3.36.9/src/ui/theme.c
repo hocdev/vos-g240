@@ -787,7 +787,7 @@ meta_frame_layout_draw_with_style (MetaFrameLayout         *layout,
       if (titlebar_rect.height > 0)
         {
           cairo_save (cr);
-          cairo_set_source_rgba (cr, 25.0 / 255.0, 44.0 / 255.0, 64.0 / 255.0, 0.08);
+          cairo_set_source_rgb (cr, 203.0 / 255.0, 221.0 / 255.0, 235.0 / 255.0);
           cairo_rectangle (cr,
                            titlebar_rect.x,
                            titlebar_rect.y + titlebar_rect.height - 1.0 / scale,

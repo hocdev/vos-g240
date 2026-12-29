@@ -288,7 +288,7 @@ public:
         }
         if (separatorStyle != 2) {
             const int left = separatorStyle == 1 || catalogue || driver ? x : area.left();
-            painter->fillRect(left, dividerY, qMax(0, area.right() - left + 1), 1, QColor("#e5e5e5"));
+            painter->fillRect(left, dividerY, qMax(0, area.right() - left + 1), 1, QColor("#cbddeb"));
         }
         painter->restore();
     }
@@ -916,11 +916,6 @@ public:
     {
         apps.viewport()->removeEventFilter(this);
         navigationList.viewport()->removeEventFilter(this);
-        if (micaBgSettings) {
-            g_signal_handlers_disconnect_by_data(micaBgSettings, this);
-            g_object_unref(micaBgSettings);
-            micaBgSettings = nullptr;
-        }
         if (interfaceSettings) {
             g_signal_handlers_disconnect_by_data(interfaceSettings, this);
             g_object_unref(interfaceSettings);
@@ -1104,151 +1099,6 @@ private:
         }
     }
 
-    static void boxBlurImage(QImage &img, int radius)
-    {
-        const int w = img.width();
-        const int h = img.height();
-        const int div = radius * 2 + 1;
-        QVector<uchar> tmp(w * h * 4);
-        uchar *bits = img.bits();
-
-        for (int y = 0; y < h; ++y) {
-            const int row = y * w * 4;
-            for (int c = 0; c < 4; ++c) {
-                int sum = 0;
-                for (int k = -radius; k <= radius; ++k)
-                    sum += bits[row + qBound(0, k, w - 1) * 4 + c];
-                for (int x = 0; x < w; ++x) {
-                    tmp[row + x * 4 + c] = uchar(sum / div);
-                    sum += bits[row + qBound(0, x + radius + 1, w - 1) * 4 + c]
-                         - bits[row + qBound(0, x - radius, w - 1) * 4 + c];
-                }
-            }
-        }
-        for (int x = 0; x < w; ++x) {
-            for (int c = 0; c < 4; ++c) {
-                int sum = 0;
-                for (int k = -radius; k <= radius; ++k)
-                    sum += tmp[(qBound(0, k, h - 1) * w + x) * 4 + c];
-                for (int y = 0; y < h; ++y) {
-                    bits[(y * w + x) * 4 + c] = uchar(sum / div);
-                    sum += tmp[(qBound(0, y + radius + 1, h - 1) * w + x) * 4 + c]
-                         - tmp[(qBound(0, y - radius, h - 1) * w + x) * 4 + c];
-                }
-            }
-        }
-    }
-
-    static void onWallpaperChanged(GSettings *, const char *, gpointer userData)
-    {
-        auto *self = static_cast<AllApps *>(userData);
-        if (self) {
-            self->micaPixmap = QPixmap();
-            self->QWidget::update();
-        }
-    }
-
-    QPixmap ensureMicaBackdrop(const QSize &screenSize)
-    {
-        if (!micaPixmap.isNull() && micaSize == screenSize)
-            return micaPixmap;
-
-        if (!micaBgSettings) {
-            if (GSettingsSchemaSource *src = g_settings_schema_source_get_default()) {
-                if (GSettingsSchema *schema = g_settings_schema_source_lookup(src, "org.cdos.desktop.background", TRUE)) {
-                    micaBgSettings = g_settings_new_full(schema, nullptr, nullptr);
-                    g_signal_connect(micaBgSettings, "changed::picture-uri", G_CALLBACK(onWallpaperChanged), this);
-                    g_settings_schema_unref(schema);
-                }
-            }
-        }
-
-        QString uri;
-        if (micaBgSettings) {
-            if (gchar *val = g_settings_get_string(micaBgSettings, "picture-uri")) {
-                uri = QString::fromUtf8(val);
-                g_free(val);
-            }
-        }
-        if (uri.isEmpty()) uri = QStringLiteral("/usr/share/backgrounds/found/default.svg");
-
-        QString path = uri;
-        if (path.startsWith(QStringLiteral("file://"))) {
-            if (gchar *local = g_filename_from_uri(uri.toUtf8().constData(), nullptr, nullptr)) {
-                path = QString::fromUtf8(local);
-                g_free(local);
-            }
-        }
-        if (!QFile::exists(path)) return {};
-
-        const int bw = 200;
-        const int bh = qMax(64, int(double(bw) * screenSize.height() / qMax(1, screenSize.width())));
-        const QFileInfo fi(path);
-        const QString cachePath = QDir::tempPath() + QStringLiteral("/vos-mica-v2-%1-%2x%3.png")
-            .arg(QString::number(qHash(path + QString::number(fi.lastModified().toSecsSinceEpoch())), 16))
-            .arg(bw).arg(bh);
-        if (QFile::exists(cachePath)) {
-            QPixmap cached(cachePath);
-            if (!cached.isNull()) {
-                micaPixmap = cached;
-                micaSize = screenSize;
-                micaUri = uri;
-                return micaPixmap;
-            }
-        }
-
-        QImageReader reader(path);
-        QSize origSize = reader.size();
-        if (origSize.isValid() && origSize.width() > 0 && origSize.height() > 0) {
-            reader.setScaledSize(origSize.scaled(bw, bh, Qt::KeepAspectRatioByExpanding));
-        } else {
-            reader.setScaledSize(QSize(bw, bh));
-        }
-        QImage img = reader.read();
-        if (img.isNull()) img = QIcon(path).pixmap(bw, bh).toImage();
-        if (img.isNull()) return {};
-        if (img.width() > bw || img.height() > bh) {
-            const int cx = qMax(0, (img.width() - bw) / 2);
-            const int cy = qMax(0, (img.height() - bh) / 2);
-            img = img.copy(cx, cy, qMin(bw, img.width()), qMin(bh, img.height()));
-        }
-        if (img.width() != bw || img.height() != bh) {
-            img = img.scaled(bw, bh, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-        }
-
-        img = img.convertToFormat(QImage::Format_ARGB32);
-        for (int pass = 0; pass < 3; ++pass) boxBlurImage(img, 7);
-
-        /* Pre-bake bright frosted veil (0.65) into RGB32 so dark wallpaper areas stay luminous */
-        uchar *bits = img.bits();
-        const int total = img.width() * img.height();
-        for (int i = 0; i < total; ++i) {
-            bits[i * 4 + 0] = uchar(bits[i * 4 + 0] * 0.35 + 255.0 * 0.65); /* B */
-            bits[i * 4 + 1] = uchar(bits[i * 4 + 1] * 0.35 + 252.0 * 0.65); /* G */
-            bits[i * 4 + 2] = uchar(bits[i * 4 + 2] * 0.35 + 248.0 * 0.65); /* R */
-            bits[i * 4 + 3] = 255;
-        }
-
-        /* Keep blurred backdrop compact (200xBH) and let QPainter scale during blit,
-         * avoiding expensive full-screen CPU SmoothTransformation on startup. */
-        img.save(cachePath, "PNG");
-        micaPixmap = QPixmap::fromImage(img);
-        micaSize = screenSize;
-        micaUri = uri;
-        return micaPixmap;
-    }
-
-    void moveEvent(QMoveEvent *event) override
-    {
-        QWidget::moveEvent(event);
-        if (!micaRedrawTimer.isSingleShot()) {
-            micaRedrawTimer.setSingleShot(true);
-            connect(&micaRedrawTimer, &QTimer::timeout, this, QOverload<>::of(&QWidget::update));
-        }
-        if (!micaRedrawTimer.isActive())
-            micaRedrawTimer.start(48);
-    }
-
     void paintEvent(QPaintEvent *) override
     {
         QPainter painter(this);
@@ -1261,19 +1111,9 @@ private:
         }
         painter.setClipPath(border);
 
-        QScreen *scr = windowHandle() ? windowHandle()->screen() : QGuiApplication::primaryScreen();
-        const QRect screenGeo = scr ? scr->geometry() : QRect(0, 0, 1280, 800);
-        const QPixmap mica = ensureMicaBackdrop(screenGeo.size());
-        if (!mica.isNull()) {
-            const QPoint rawOffset = frameGeometry().topLeft() - screenGeo.topLeft();
-            const int ox = qBound(0, rawOffset.x(), qMax(0, screenGeo.width() - width()));
-            const int oy = qBound(0, rawOffset.y(), qMax(0, screenGeo.height() - height()));
-            painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
-            painter.drawPixmap(QRect(-ox, -oy, screenGeo.width(), screenGeo.height()), mica);
-        } else {
-            painter.fillPath(border, QColor("#eef5fc"));
-        }
-
+        /* Mica backdrop is composited by Mutter when gtk-theme == "Found";
+         * leave the sidebar/header transparent to reveal it, and paint the
+         * translucent white content card on top. */
         if (sidebarPanel && sidebarPanel->isVisible()) {
             const int splitX = sidebarPanel->geometry().right() + 1;
             const QRectF rightRect(splitX, 0, qMax(0, width() - splitX), height());
@@ -1372,14 +1212,9 @@ private:
     }
 
     const QLocale locale = QLocale::system();
-    GSettings *micaBgSettings = nullptr;
     GSettings *interfaceSettings = nullptr;
     QIcon systemCloseIcon;
     QIcon systemCloseHoverIcon;
-    QPixmap micaPixmap;
-    QSize micaSize;
-    QString micaUri;
-    QTimer micaRedrawTimer;
     QNetworkAccessManager network;
     QNetworkAccessManager images;
     QStackedWidget pagesStack;
@@ -1962,7 +1797,7 @@ private:
                 dividerLayout->setContentsMargins(0, 6, 8, 0);
                 auto *line = new QFrame;
                 line->setFixedHeight(1);
-                line->setStyleSheet(QStringLiteral("background: #e9e9e9;"));
+                line->setStyleSheet(QStringLiteral("background: #cbddeb;"));
                 dividerLayout->addWidget(line);
                 dividerLayout->addStretch();
                 apps.setItemWidget(separator, divider);
@@ -2225,7 +2060,7 @@ private:
             const auto separator = [layout] {
                 auto *line = new QFrame;
                 line->setFixedHeight(1);
-                line->setStyleSheet("background: #e5e5e5;");
+                line->setStyleSheet("background: #cbddeb;");
                 layout->addWidget(line);
             };
             layout->addSpacing(10);
