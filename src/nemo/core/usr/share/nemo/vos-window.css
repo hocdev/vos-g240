@@ -4,11 +4,18 @@ window.nemo-window:not(.nemo-desktop-window).background {
     background-color: transparent;
     background-image: none;
     color: #1b2c3d;
+    transition: background-color 180ms ease-out;
+}
+
+window.nemo-window:not(.nemo-desktop-window).background:backdrop {
+    background-color: #f4f9fe;
+    background-image: none;
+    color: #52677a;
+    transition: background-color 180ms ease-out;
 }
 
 /* Headerbar transparent so the continuous Mica blur surface shows seamlessly */
-window.nemo-window:not(.nemo-desktop-window) headerbar.nemo-window-headerbar,
-window.nemo-window:not(.nemo-desktop-window) headerbar.nemo-window-headerbar:backdrop {
+window.nemo-window:not(.nemo-desktop-window) headerbar.nemo-window-headerbar {
     background-color: transparent;
     background-image: none;
     color: #1b2c3d;
@@ -16,6 +23,18 @@ window.nemo-window:not(.nemo-desktop-window) headerbar.nemo-window-headerbar:bac
     box-shadow: none;
     min-height: 44px;
     padding: 0 8px 0 0;
+    transition: background-color 180ms ease-out;
+}
+
+window.nemo-window:not(.nemo-desktop-window) headerbar.nemo-window-headerbar:backdrop {
+    background-color: #f4f9fe;
+    background-image: none;
+    color: #52677a;
+    border: none;
+    box-shadow: none;
+    min-height: 44px;
+    padding: 0 8px 0 0;
+    transition: background-color 180ms ease-out;
 }
 
 window.nemo-window:not(.nemo-desktop-window) headerbar.nemo-window-headerbar .vos-header-left-box {
