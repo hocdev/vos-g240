@@ -27,6 +27,8 @@
 #include <math.h>
 #include <string.h>
 
+#include "compositor/vos-mica.h"
+#include "core/display-private.h"
 #include "core/frame.h"
 #include "core/window-private.h"
 #include "meta/boxes.h"
@@ -532,6 +534,9 @@ meta_frames_manage_window (MetaFrames *frames,
   frame->prelit_control = META_FRAME_CONTROL_NONE;
   frame->button_state = META_BUTTON_STATE_NORMAL;
   frame->is_frozen = FALSE;
+  frame->mica_last_x = 0;
+  frame->mica_last_y = 0;
+  frame->mica_redraw_id = 0;
 
   meta_x11_wm_grab_buttons (frames->x11_display, frame->xwindow);
 
@@ -557,6 +562,12 @@ meta_ui_frame_unmanage (MetaUIFrame *frame)
   meta_style_info_unref (frame->style_info);
 
   gdk_window_destroy (frame->window);
+
+  if (frame->mica_redraw_id != 0)
+    {
+      g_source_remove (frame->mica_redraw_id);
+      frame->mica_redraw_id = 0;
+    }
 
   if (frame->text_layout)
     g_object_unref (G_OBJECT (frame->text_layout));
@@ -709,19 +720,35 @@ meta_ui_frame_get_bounds (MetaUIFrame *frame)
   return get_visible_region (frame, &fgeom);
 }
 
+static gboolean
+vos_mica_frame_redraw_cb (gpointer user_data)
+{
+  MetaUIFrame *frame = user_data;
+
+  frame->mica_redraw_id = 0;
+  invalidate_whole_window (frame);
+  return G_SOURCE_REMOVE;
+}
+
 void
 meta_ui_frame_move_resize (MetaUIFrame *frame,
                            int x, int y, int width, int height)
 {
   int old_width, old_height;
+  gboolean moved;
 
   old_width = gdk_window_get_width (frame->window);
   old_height = gdk_window_get_height (frame->window);
+  moved = (x != frame->mica_last_x || y != frame->mica_last_y);
+  frame->mica_last_x = x;
+  frame->mica_last_y = y;
 
   gdk_window_move_resize (frame->window, x, y, width, height);
 
   if (old_width != width || old_height != height)
     invalidate_whole_window (frame);
+  else if (moved && vos_mica_is_enabled () && frame->mica_redraw_id == 0)
+    frame->mica_redraw_id = g_timeout_add (48, vos_mica_frame_redraw_cb, frame);
 }
 
 void
@@ -1558,6 +1585,27 @@ meta_ui_frame_paint (MetaUIFrame  *frame,
 
   meta_prefs_get_button_layout (&button_layout);
 
+  if (vos_mica_is_enabled () && frame->meta_window != NULL)
+    {
+      int n_monitors = meta_display_get_n_monitors (frame->meta_window->display);
+
+      if (n_monitors > 0)
+        {
+          MetaRectangle frame_rect, mon_rect;
+          int mon_idx = meta_window_get_monitor (frame->meta_window);
+
+          if (mon_idx < 0 || mon_idx >= n_monitors)
+            mon_idx = 0;
+          meta_window_get_frame_rect (frame->meta_window, &frame_rect);
+          meta_display_get_monitor_geometry (frame->meta_window->display,
+                                             mon_idx, &mon_rect);
+          vos_mica_set_current_frame_geo (TRUE,
+                                          frame_rect.x, frame_rect.y,
+                                          mon_rect.x, mon_rect.y,
+                                          mon_rect.width, mon_rect.height);
+        }
+    }
+
   meta_theme_draw_frame (meta_theme_get_default (),
                          frame->style_info,
                          cr,
@@ -1570,6 +1618,8 @@ meta_ui_frame_paint (MetaUIFrame  *frame,
                          &button_layout,
                          button_states,
                          mini_icon);
+
+  vos_mica_set_current_frame_geo (FALSE, 0, 0, 0, 0, 0, 0);
 
   if (frame->is_frozen)
     {

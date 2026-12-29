@@ -84,6 +84,10 @@ struct _MetaUIFrame
   int grab_button;
 
   gboolean is_frozen;
+
+  int mica_last_x;
+  int mica_last_y;
+  guint mica_redraw_id;
 };
 
 struct _MetaFrames

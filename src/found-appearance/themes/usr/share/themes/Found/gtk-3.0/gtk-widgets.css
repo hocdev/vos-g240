@@ -34,3 +34,113 @@ label.success{
     -NemoIconViewContainer-disk-size-full-color: #d66454;
     -NemoIconViewContainer-disk-size-bar-border-color: #788b9b;
 }
+
+/* =========================================================================
+ * VOS System-Wide Mica ("Gương Meca") Glass Theme (paired with Mutter)
+ * Scoped to CSD/ARGB windows so non-CSD 24-bit RGB windows never render black.
+ * ========================================================================= */
+@define-color vos_mica_surface transparent;
+@define-color vos_mica_header transparent;
+@define-color vos_mica_card rgba(255, 255, 255, 0.68);
+
+window.csd.background:not(.popup):not(.osd):not(.nemo-desktop-window),
+window.csd.background:not(.popup):not(.osd):not(.nemo-desktop-window):backdrop,
+dialog.csd.background:not(.popup):not(.osd),
+dialog.csd.background:not(.popup):not(.osd):backdrop,
+messagedialog.csd.background,
+messagedialog.csd.background:backdrop {
+    background-color: transparent;
+    background-image: none;
+    color: #1b2c3d;
+}
+
+window.csd:not(.popup):not(.osd) decoration,
+dialog.csd:not(.popup):not(.osd) decoration,
+messagedialog.csd decoration {
+    background-color: transparent;
+}
+
+window.csd:not(.popup):not(.osd) headerbar,
+window.csd:not(.popup):not(.osd) headerbar:backdrop,
+window.csd:not(.popup):not(.osd) .titlebar,
+window.csd:not(.popup):not(.osd) .titlebar:backdrop,
+dialog.csd:not(.popup):not(.osd) headerbar,
+dialog.csd:not(.popup):not(.osd) headerbar:backdrop,
+dialog.csd:not(.popup):not(.osd) .titlebar,
+dialog.csd:not(.popup):not(.osd) .titlebar:backdrop,
+messagedialog.csd headerbar,
+messagedialog.csd headerbar:backdrop {
+    background-color: transparent;
+    background-image: none;
+    color: #1b2c3d;
+    border-bottom: 1px solid rgba(25, 44, 64, 0.08);
+    box-shadow: none;
+}
+
+window.csd headerbar button.titlebutton:not(.close):hover,
+dialog.csd headerbar button.titlebutton:not(.close):hover {
+    background-color: rgba(255, 255, 255, 0.58);
+}
+
+window.csd headerbar button.titlebutton:not(.close):active,
+dialog.csd headerbar button.titlebutton:not(.close):active {
+    background-color: rgba(255, 255, 255, 0.82);
+}
+
+window.csd:not(.nemo-window) toolbar,
+window.csd:not(.nemo-window) menubar,
+window.csd:not(.nemo-window) notebook > header,
+window.csd:not(.nemo-window) notebook > header:backdrop {
+    background-color: transparent;
+    background-image: none;
+    border-color: rgba(25, 44, 64, 0.08);
+}
+
+window.csd:not(.nemo-window) .sidebar,
+window.csd:not(.nemo-window) .sidebar:backdrop,
+window.csd:not(.nemo-window) .sidebar .view,
+window.csd:not(.nemo-window) .sidebar .view:backdrop,
+window.csd:not(.nemo-window) stacksidebar,
+window.csd:not(.nemo-window) stacksidebar list,
+window.csd:not(.nemo-window) placessidebar,
+window.csd:not(.nemo-window) placessidebar list,
+dialog.csd .sidebar,
+dialog.csd .sidebar .view,
+dialog.csd stacksidebar,
+dialog.csd stacksidebar list {
+    background-color: transparent;
+    background-image: none;
+    color: #24374a;
+}
+
+window.csd:not(.nemo-window) .sidebar row:hover,
+window.csd:not(.nemo-window) stacksidebar row:hover,
+window.csd:not(.nemo-window) placessidebar row:hover,
+dialog.csd stacksidebar row:hover {
+    background-color: rgba(255, 255, 255, 0.42);
+    color: #142638;
+}
+
+window.csd:not(.nemo-window) .sidebar row:selected,
+window.csd:not(.nemo-window) stacksidebar row:selected,
+window.csd:not(.nemo-window) placessidebar row:selected,
+dialog.csd stacksidebar row:selected {
+    background-color: rgba(255, 255, 255, 0.88);
+    background-image: none;
+    color: #142638;
+    font-weight: 600;
+}
+
+window.csd:not(.nemo-window) .view,
+window.csd:not(.nemo-window) .view:backdrop,
+window.csd:not(.nemo-window) iconview,
+window.csd:not(.nemo-window) iconview:backdrop,
+window.csd:not(.nemo-window) textview text,
+window.csd:not(.nemo-window) textview text:backdrop,
+window.csd:not(.nemo-window) notebook > stack,
+window.csd:not(.nemo-window) notebook > header tab:checked,
+dialog.csd .view,
+dialog.csd textview text,
+dialog.csd stack {
+    background-color: rgba(255, 255, 255, 0.68);
+}

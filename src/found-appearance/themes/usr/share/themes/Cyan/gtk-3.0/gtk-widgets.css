@@ -26,3 +26,8 @@ label.success{
     background-color: @theme_selected_bg_color;
 }
 
+/* Semantic Mica fallbacks for non-Mica themes */
+@define-color vos_mica_surface @theme_base_color;
+@define-color vos_mica_header @theme_bg_color;
+@define-color vos_mica_card @theme_base_color;
+

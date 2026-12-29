@@ -24,12 +24,26 @@ window.csd > stack,
 window.csd > deck,
 window.csd > leaflet,
 dialog.csd > box {
-  background-color: @theme_base_color;
+  background-color: @vos_mica_surface;
   border-radius: 0 0 14px 14px;
 }
 
+window.csd > leaflet > stack {
+  background-color: @vos_mica_card;
+  border-top-left-radius: 12px;
+  border-bottom-right-radius: 14px;
+}
+
+window.csd > leaflet > box,
+window.csd > leaflet > box scrolledwindow,
+window.csd > leaflet > box viewport,
+window.csd > leaflet > box list {
+  background-color: @vos_mica_surface;
+  background-image: none;
+}
+
 decoration {
-  background-color: @theme_base_color;
+  background-color: @vos_mica_surface;
   border-radius: 14px;
   border: 1px solid @wm_border;
   box-shadow: 0 3px 10px rgba(21, 38, 56, 0.28);
@@ -55,7 +69,7 @@ headerbar.titlebar,
 
 headerbar,
 .titlebar {
-  background-color: @theme_bg_color;
+  background-color: @vos_mica_header;
   background-image: none;
   color: @theme_fg_color;
   border-bottom: 1px solid @borders;
@@ -73,7 +87,7 @@ paned > separator {
 
 list,
 list.view {
-  background-color: @theme_base_color;
+  background-color: @vos_mica_card;
   color: @theme_fg_color;
 }
 

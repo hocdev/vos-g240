@@ -31,6 +31,7 @@
 #include "compositor/meta-surface-actor.h"
 #include "compositor/meta-surface-actor-x11.h"
 #include "compositor/region-utils.h"
+#include "compositor/vos-mica.h"
 #include "core/frame.h"
 #include "core/window-private.h"
 #include "meta/compositor.h"
@@ -497,7 +498,11 @@ meta_window_actor_x11_queue_frame_drawn (MetaWindowActor *actor,
 static gboolean
 should_round_window (MetaWindow *window)
 {
-  return meta_window_get_window_type (window) == META_WINDOW_NORMAL &&
+  MetaWindowType type = meta_window_get_window_type (window);
+  return (type == META_WINDOW_NORMAL ||
+          type == META_WINDOW_DIALOG ||
+          type == META_WINDOW_MODAL_DIALOG) &&
+         !window->override_redirect &&
          !meta_window_is_fullscreen (window) &&
          !window->maximized_horizontally && !window->maximized_vertically;
 }
@@ -1416,6 +1421,129 @@ paint_watermark (MetaWindowActorX11   *actor_x11,
 }
 
 static void
+paint_mica_backdrop (MetaWindowActorX11  *actor_x11,
+                     MetaWindow          *window,
+                     ClutterPaintContext *paint_context)
+{
+  MetaWindowType type;
+  MetaSurfaceActor *surface;
+  MetaShapedTexture *stex;
+  MetaRectangle frame_rect, buffer_rect, mon_rect;
+  CoglFramebuffer *framebuffer;
+  CoglContext *ctx;
+  CoglTexture *mica_tex;
+  CoglTexture *mask_tex;
+  CoglPipeline *pipeline;
+  uint8_t opacity;
+  int mon_idx;
+  float x1, y1, x2, y2;
+  float s1, t1, s2, t2;
+
+  if (!vos_mica_is_enabled ())
+    return;
+
+  type = meta_window_get_window_type (window);
+  if (window->override_redirect ||
+      meta_window_is_fullscreen (window) ||
+      (type != META_WINDOW_NORMAL &&
+       type != META_WINDOW_DIALOG &&
+       type != META_WINDOW_MODAL_DIALOG))
+    return;
+
+  if (meta_window_actor_is_opaque (META_WINDOW_ACTOR (actor_x11)))
+    return;
+
+  surface = meta_window_actor_get_surface (META_WINDOW_ACTOR (actor_x11));
+  if (surface == NULL)
+    return;
+
+  stex = meta_surface_actor_get_texture (surface);
+  if (stex == NULL)
+    return;
+
+  meta_window_get_frame_rect (window, &frame_rect);
+  meta_window_get_buffer_rect (window, &buffer_rect);
+  if (frame_rect.width <= 0 || frame_rect.height <= 0)
+    return;
+
+  int n_monitors = meta_display_get_n_monitors (window->display);
+  if (n_monitors <= 0)
+    return;
+  mon_idx = meta_window_get_monitor (window);
+  if (mon_idx < 0 || mon_idx >= n_monitors)
+    mon_idx = 0;
+  meta_display_get_monitor_geometry (window->display, mon_idx, &mon_rect);
+  if (mon_rect.width <= 0 || mon_rect.height <= 0)
+    return;
+
+  opacity = (uint8_t) ((clutter_actor_get_paint_opacity (CLUTTER_ACTOR (actor_x11)) *
+                        window->opacity) / 255);
+  if (opacity == 0)
+    return;
+
+  framebuffer = clutter_paint_context_get_framebuffer (paint_context);
+  ctx = cogl_framebuffer_get_context (framebuffer);
+  mica_tex = vos_mica_get_cogl_texture (ctx, mon_rect.width, mon_rect.height);
+  if (mica_tex == NULL)
+    return;
+
+  x1 = (float) (frame_rect.x - buffer_rect.x);
+  y1 = (float) (frame_rect.y - buffer_rect.y);
+  x2 = x1 + (float) frame_rect.width;
+  y2 = y1 + (float) frame_rect.height;
+
+  s1 = (float) (frame_rect.x - mon_rect.x) / (float) mon_rect.width;
+  t1 = (float) (frame_rect.y - mon_rect.y) / (float) mon_rect.height;
+  s2 = (float) (frame_rect.x + frame_rect.width - mon_rect.x) / (float) mon_rect.width;
+  t2 = (float) (frame_rect.y + frame_rect.height - mon_rect.y) / (float) mon_rect.height;
+
+  pipeline = cogl_pipeline_new (ctx);
+  cogl_pipeline_set_color4ub (pipeline, opacity, opacity, opacity, opacity);
+  cogl_pipeline_set_layer_texture (pipeline, 0, mica_tex);
+  cogl_pipeline_set_layer_filters (pipeline, 0,
+                                   COGL_PIPELINE_FILTER_LINEAR,
+                                   COGL_PIPELINE_FILTER_LINEAR);
+  cogl_pipeline_set_layer_wrap_mode (pipeline, 0,
+                                     COGL_PIPELINE_WRAP_MODE_CLAMP_TO_EDGE);
+
+  mask_tex = meta_shaped_texture_get_mask_texture (stex);
+  if (mask_tex != NULL)
+    {
+      unsigned int mask_w = cogl_texture_get_width (mask_tex);
+      unsigned int mask_h = cogl_texture_get_height (mask_tex);
+
+      if (mask_w > 0 && mask_h > 0)
+        {
+          const float tex_coords[8] = {
+            s1, t1, s2, t2,
+            x1 / (float) mask_w, y1 / (float) mask_h,
+            x2 / (float) mask_w, y2 / (float) mask_h,
+          };
+
+          cogl_pipeline_set_layer_texture (pipeline, 1, mask_tex);
+          cogl_pipeline_set_layer_filters (pipeline, 1,
+                                           COGL_PIPELINE_FILTER_NEAREST,
+                                           COGL_PIPELINE_FILTER_NEAREST);
+          cogl_pipeline_set_layer_wrap_mode (pipeline, 1,
+                                             COGL_PIPELINE_WRAP_MODE_CLAMP_TO_EDGE);
+          cogl_pipeline_set_layer_combine (pipeline, 1,
+                                           "RGBA = MODULATE (PREVIOUS, TEXTURE[A])",
+                                           NULL);
+          cogl_framebuffer_draw_multitextured_rectangle (framebuffer, pipeline,
+                                                         x1, y1, x2, y2,
+                                                         tex_coords, 8);
+          cogl_object_unref (pipeline);
+          return;
+        }
+    }
+
+  cogl_framebuffer_draw_textured_rectangle (framebuffer, pipeline,
+                                            x1, y1, x2, y2,
+                                            s1, t1, s2, t2);
+  cogl_object_unref (pipeline);
+}
+
+static void
 meta_window_actor_x11_paint (ClutterActor        *actor,
                              ClutterPaintContext *paint_context)
 {
@@ -1479,6 +1607,7 @@ meta_window_actor_x11_paint (ClutterActor        *actor,
         cairo_region_destroy (clip);
     }
 
+  paint_mica_backdrop (actor_x11, window, paint_context);
   CLUTTER_ACTOR_CLASS (meta_window_actor_x11_parent_class)->paint (actor,
                                                                    paint_context);
   paint_watermark (actor_x11, window, paint_context);

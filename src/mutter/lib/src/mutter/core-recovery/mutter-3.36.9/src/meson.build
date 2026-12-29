@@ -325,6 +325,8 @@ mutter_sources = [
   'compositor/meta-window-shape.c',
   'compositor/region-utils.c',
   'compositor/region-utils.h',
+  'compositor/vos-mica.c',
+  'compositor/vos-mica.h',
   'core/bell.c',
   'core/bell.h',
   'core/boxes.c',

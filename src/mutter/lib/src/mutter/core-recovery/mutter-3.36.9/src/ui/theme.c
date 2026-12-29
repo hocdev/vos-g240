@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "compositor/vos-mica.h"
 #include "core/util-private.h"
 #include "meta/prefs.h"
 #include "ui/frames.h"
@@ -753,26 +754,67 @@ meta_frame_layout_draw_with_style (MetaFrameLayout         *layout,
 
   meta_style_info_set_flags (style_info, flags);
 
-  style = style_info->styles[META_STYLE_ELEMENT_FRAME];
-  gtk_render_background (style, cr,
-                         visible_rect.x, visible_rect.y,
-                         visible_rect.width, visible_rect.height);
-  gtk_render_frame (style, cr,
-                    visible_rect.x, visible_rect.y,
-                    visible_rect.width, visible_rect.height);
+  int mica_fx = 0, mica_fy = 0, mica_mx = 0, mica_my = 0, mica_mw = 0, mica_mh = 0;
+  gboolean use_mica = vos_mica_is_enabled () &&
+                      vos_mica_get_current_frame_geo (&mica_fx, &mica_fy,
+                                                      &mica_mx, &mica_my,
+                                                      &mica_mw, &mica_mh);
 
   titlebar_rect.x = visible_rect.x;
   titlebar_rect.y = visible_rect.y;
   titlebar_rect.width = visible_rect.width;
   titlebar_rect.height = borders->visible.top / scale;
 
-  style = style_info->styles[META_STYLE_ELEMENT_TITLEBAR];
-  gtk_render_background (style, cr,
-                         titlebar_rect.x, titlebar_rect.y,
-                         titlebar_rect.width, titlebar_rect.height);
-  gtk_render_frame (style, cr,
-                    titlebar_rect.x, titlebar_rect.y,
-                    titlebar_rect.width, titlebar_rect.height);
+  if (use_mica)
+    {
+      cairo_save (cr);
+      cairo_rectangle (cr,
+                       visible_rect.x, visible_rect.y,
+                       visible_rect.width, visible_rect.height);
+      cairo_clip (cr);
+      cairo_scale (cr, 1.0 / scale, 1.0 / scale);
+      if (!vos_mica_paint_cairo (cr,
+                                 mica_fx - borders->invisible.left,
+                                 mica_fy - borders->invisible.top,
+                                 mica_mx, mica_my,
+                                 mica_mw, mica_mh))
+        {
+          cairo_set_source_rgb (cr, 0.93, 0.96, 1.0);
+          cairo_paint (cr);
+        }
+      cairo_restore (cr);
+
+      if (titlebar_rect.height > 0)
+        {
+          cairo_save (cr);
+          cairo_set_source_rgba (cr, 25.0 / 255.0, 44.0 / 255.0, 64.0 / 255.0, 0.08);
+          cairo_rectangle (cr,
+                           titlebar_rect.x,
+                           titlebar_rect.y + titlebar_rect.height - 1.0 / scale,
+                           titlebar_rect.width,
+                           1.0 / scale);
+          cairo_fill (cr);
+          cairo_restore (cr);
+        }
+    }
+  else
+    {
+      style = style_info->styles[META_STYLE_ELEMENT_FRAME];
+      gtk_render_background (style, cr,
+                             visible_rect.x, visible_rect.y,
+                             visible_rect.width, visible_rect.height);
+      gtk_render_frame (style, cr,
+                        visible_rect.x, visible_rect.y,
+                        visible_rect.width, visible_rect.height);
+
+      style = style_info->styles[META_STYLE_ELEMENT_TITLEBAR];
+      gtk_render_background (style, cr,
+                             titlebar_rect.x, titlebar_rect.y,
+                             titlebar_rect.width, titlebar_rect.height);
+      gtk_render_frame (style, cr,
+                        titlebar_rect.x, titlebar_rect.y,
+                        titlebar_rect.width, titlebar_rect.height);
+    }
 
   if (layout->has_title && title_layout)
     {
