@@ -30,8 +30,13 @@ dialog.csd > box {
 
 window.csd > leaflet > stack {
   background-color: @vos_mica_card;
-  border-top-left-radius: 12px;
-  border-bottom-right-radius: 14px;
+  border-radius: 0 0 14px 0;
+}
+
+.maximized window.csd > leaflet > stack,
+.tiled window.csd > leaflet > stack,
+.fullscreen window.csd > leaflet > stack {
+  border-radius: 0;
 }
 
 window.csd > leaflet > box,
