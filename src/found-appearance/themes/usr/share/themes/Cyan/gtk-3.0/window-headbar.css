@@ -68,10 +68,30 @@ headerbar.default-decoration:backdrop
     border: none;
 }
 
-.titlebar .linked > button,
-.titlebar .linked > button.image-button,
-.titlebar .linked > button.popup,
-.titlebar .linked > button.toggle
+headerbar button:not(.titlebutton),
+.titlebar button:not(.titlebutton)
+{
+    margin-left: 0px;
+    margin-right: 0px;
+    padding: 6px;
+}
+
+headerbar .linked button,
+headerbar .linked button:disabled,
+headerbar .linked button.image-button,
+headerbar .linked button.image-button:disabled,
+headerbar .linked button.popup,
+headerbar .linked button.popup:disabled,
+headerbar .linked button.toggle,
+headerbar .linked button.toggle:disabled,
+.titlebar .linked button,
+.titlebar .linked button:disabled,
+.titlebar .linked button.image-button,
+.titlebar .linked button.image-button:disabled,
+.titlebar .linked button.popup,
+.titlebar .linked button.popup:disabled,
+.titlebar .linked button.toggle,
+.titlebar .linked button.toggle:disabled
 {
     background-color: @theme_base_color;
     background-image: none;
@@ -80,11 +100,22 @@ headerbar.default-decoration:backdrop
     border-right-style: none;
     border-radius: 0;
     box-shadow: none;
-    margin: 0;
-    padding: 4px 8px;
-    min-height: 26px;
+    margin: 6px 0;
+    padding: 0 8px;
+    min-height: 28px;
 }
 
+headerbar .linked button:disabled,
+.titlebar .linked button:disabled
+{
+    color: @insensitive_fg_color;
+    background-color: @insensitive_bg_color;
+}
+
+headerbar .linked > button:first-child,
+headerbar .linked > button.image-button:first-child,
+headerbar .linked > button.popup:first-child,
+headerbar .linked > button.toggle:first-child,
 .titlebar .linked > button:first-child,
 .titlebar .linked > button.image-button:first-child,
 .titlebar .linked > button.popup:first-child,
@@ -94,6 +125,10 @@ headerbar.default-decoration:backdrop
     border-bottom-left-radius: 6px;
 }
 
+headerbar .linked > button:last-child,
+headerbar .linked > button.image-button:last-child,
+headerbar .linked > button.popup:last-child,
+headerbar .linked > button.toggle:last-child,
 .titlebar .linked > button:last-child,
 .titlebar .linked > button.image-button:last-child,
 .titlebar .linked > button.popup:last-child,
@@ -104,6 +139,10 @@ headerbar.default-decoration:backdrop
     border-bottom-right-radius: 6px;
 }
 
+headerbar .linked > button:only-child,
+headerbar .linked > button.image-button:only-child,
+headerbar .linked > button.popup:only-child,
+headerbar .linked > button.toggle:only-child,
 .titlebar .linked > button:only-child,
 .titlebar .linked > button.image-button:only-child,
 .titlebar .linked > button.popup:only-child,
@@ -113,6 +152,10 @@ headerbar.default-decoration:backdrop
     border-radius: 6px;
 }
 
+headerbar .linked > button:hover,
+headerbar .linked > button.image-button:hover,
+headerbar .linked > button.popup:hover,
+headerbar .linked > button.toggle:hover,
 .titlebar .linked > button:hover,
 .titlebar .linked > button.image-button:hover,
 .titlebar .linked > button.popup:hover,
@@ -121,19 +164,14 @@ headerbar.default-decoration:backdrop
     background-color: @wm_button_hover_color_a;
 }
 
+headerbar .linked > button:active,
+headerbar .linked > button:checked,
+headerbar .linked > button.toggle:checked,
 .titlebar .linked > button:active,
 .titlebar .linked > button:checked,
 .titlebar .linked > button.toggle:checked
 {
     background-color: @wm_button_active_color_a;
-}
-
-headerbar button:not(.titlebutton),
-.titlebar button:not(.titlebutton)
-{
-    margin-left: 0px;
-    margin-right: 0px;
-    padding: 6px;
 }
 
 headerbar.default-decoration button.titlebutton {
