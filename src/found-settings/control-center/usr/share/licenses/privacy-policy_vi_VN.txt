@@ -2,7 +2,7 @@ Chính Sách Quyền Riêng Tư VOS Desktop 1.0 G100
 Cập nhật lần cuối: Tháng 12 năm 2026
 
 1. Tổng quan
-VOS Desktop 1.0 G100 ("VOS") là hệ điều hành máy tính để bàn được phát triển và duy trì bởi OS Support Team (hocdev.com). Chúng tôi tôn trọng quyền riêng tư của bạn và thiết kế VOS hoạt động cục bộ trên thiết bị mà không thu thập dữ liệu không cần thiết.
+VOS Desktop 1.0 G100 ("VOS") là hệ điều hành máy tính để bàn được phát triển và duy trì bởi OS Support Team (vos.hocdev.com). Chúng tôi tôn trọng quyền riêng tư của bạn và thiết kế VOS hoạt động cục bộ trên thiết bị mà không thu thập dữ liệu không cần thiết.
 
 2. Thông tin chúng tôi không thu thập
 Theo mặc định, VOS không thu thập, mua bán hay gửi tệp cá nhân, lịch sử duyệt web, thao tác bàn phím, dữ liệu sử dụng ứng dụng hoặc dữ liệu đo từ xa (telemetry) của bạn lên máy chủ bên ngoài.
@@ -20,4 +20,4 @@ Các ứng dụng được cài đặt từ kho lưu trữ hoặc nguồn bên t
 VOS sử dụng các cơ chế bảo mật tiêu chuẩn của Linux, phân quyền hệ thống tệp và các bản cập nhật bảo mật từ kho phần mềm để hỗ trợ bảo vệ dữ liệu trên thiết bị của bạn.
 
 7. Liên hệ
-Nếu bạn có câu hỏi hoặc góp ý liên quan đến Chính sách quyền riêng tư này, vui lòng liên hệ OS Support Team qua email support@hocdev.com hoặc truy cập http://www.hocdev.com.
+Nếu bạn có câu hỏi hoặc góp ý liên quan đến Chính sách quyền riêng tư này, vui lòng liên hệ OS Support Team qua email support@hocdev.com hoặc truy cập https://vos.hocdev.com.

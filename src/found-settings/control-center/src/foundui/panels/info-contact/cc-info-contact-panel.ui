@@ -28,8 +28,8 @@
         <child>
           <object class="GtkLinkButton">
             <property name="visible">True</property>
-            <property name="label">linux.hocdev.com</property>
-            <property name="uri">https://linux.hocdev.com/</property>
+            <property name="label">vos.hocdev.com</property>
+            <property name="uri">https://vos.hocdev.com/</property>
           </object>
         </child>
       </object>

@@ -20,4 +20,4 @@ VOS Desktop 1.0 G100 được cung cấp theo nguyên trạng ("AS IS"), không 
 Trong phạm vi tối đa được pháp luật hiện hành cho phép, OS Support Team và các cộng tác viên không chịu trách nhiệm đối với bất kỳ thiệt hại trực tiếp, gián tiếp, ngẫu nhiên hoặc hệ quả nào phát sinh từ việc sử dụng hoặc không thể sử dụng phần mềm này.
 
 7. Hỗ trợ và liên hệ
-Để được hỗ trợ kỹ thuật, báo lỗi hoặc giải đáp thắc mắc, vui lòng liên hệ OS Support Team qua email support@hocdev.com hoặc truy cập http://www.hocdev.com.
+Để được hỗ trợ kỹ thuật, báo lỗi hoặc giải đáp thắc mắc, vui lòng liên hệ OS Support Team qua email support@hocdev.com hoặc truy cập https://vos.hocdev.com.

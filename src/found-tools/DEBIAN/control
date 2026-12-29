@@ -7,4 +7,4 @@ Architecture: amd64
 Version: 4.0.0-m18+1vos6
 Depends: imwheel, libstdc++6, libglib2.0-0, libgtk-3-0, libgdk-pixbuf-2.0-0, libaccountsservice0, libgnome-menu-3-0, libjson-glib-1.0-0, libxml2, pkexec, passwd, x11-xserver-utils, gettext
 Description: Native configuration utilities for the Found desktop
-Homepage: http://www.hocdev.com
+Homepage: https://vos.hocdev.com

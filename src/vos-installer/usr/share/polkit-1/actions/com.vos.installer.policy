@@ -4,7 +4,7 @@
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
   <vendor>VOS OS</vendor>
-  <vendor_url>https://linux.hocdev.com/</vendor_url>
+  <vendor_url>https://vos.hocdev.com/</vendor_url>
   <action id="com.vos.installer.run">
     <description>Run VOS Desktop 1.0 G100 System Installer</description>
     <message>Authentication is required to install VOS Desktop 1.0 G100 to disk</message>

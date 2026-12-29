@@ -5,7 +5,7 @@
   <policyconfig>
 
     <vendor>OS Support Team</vendor>
-    <vendor_url>http://www.hocdev.com</vendor_url>
+    <vendor_url>https://vos.hocdev.com</vendor_url>
     <action id="org.found.locale">
       <message>Authentication is required to change the system language</message>
       <icon_name>cs-language1</icon_name>

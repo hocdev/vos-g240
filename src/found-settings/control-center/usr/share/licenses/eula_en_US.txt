@@ -20,4 +20,4 @@ VOS Desktop 1.0 G100 is provided "AS IS" without warranty of any kind, either ex
 To the maximum extent permitted by applicable law, the OS Support Team and contributors shall not be liable for any direct, indirect, incidental, special, or consequential damages arising from the use or inability to use this software.
 
 7. Support and Contact
-For technical support, bug reports, or inquiries, please contact the OS Support Team at support@hocdev.com or visit http://www.hocdev.com.
+For technical support, bug reports, or inquiries, please contact the OS Support Team at support@hocdev.com or visit https://vos.hocdev.com.

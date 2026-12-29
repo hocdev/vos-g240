@@ -461,7 +461,7 @@ jobs:
             fi
 
             # Cá nhân hóa thông tin hệ điều hành từ Debian sang VOS
-            printf 'PRETTY_NAME=\"VOS Desktop 1.0 G100\"\nNAME=\"VOS Desktop\"\nVERSION_ID=\"1.0\"\nVERSION=\"1.0 G100\"\nVERSION_CODENAME=g100\nID=vos\nID_LIKE=debian\nHOME_URL=\"https://linux.hocdev.com/\"\nSUPPORT_URL=\"https://linux.hocdev.com/\"\nBUG_REPORT_URL=\"https://linux.hocdev.com/\"\n' > /usr/lib/os-release
+            printf 'PRETTY_NAME=\"VOS Desktop 1.0 G100\"\nNAME=\"VOS Desktop\"\nVERSION_ID=\"1.0\"\nVERSION=\"1.0 G100\"\nVERSION_CODENAME=g100\nID=vos\nID_LIKE=debian\nHOME_URL=\"https://vos.hocdev.com/\"\nSUPPORT_URL=\"https://vos.hocdev.com/\"\nBUG_REPORT_URL=\"https://vos.hocdev.com/\"\n' > /usr/lib/os-release
             ln -sf ../usr/lib/os-release /etc/os-release
             printf 'DISTRIB_ID=VOS\nDISTRIB_RELEASE=1.0\nDISTRIB_CODENAME=g100\nDISTRIB_DESCRIPTION=\"VOS Desktop 1.0 G100\"\n' > /etc/lsb-release
             printf '%s\n\n' 'VOS Desktop 1.0 G100 \n \l' > /etc/issue
